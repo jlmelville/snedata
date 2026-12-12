@@ -22,7 +22,7 @@ simplex_data(n, noise = 0.5, color = "#003399")
 
 - color:
 
-  Color to apply to each point.
+  A single color or a vector of `n` colors.
 
 ## Value
 

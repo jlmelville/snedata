@@ -9,7 +9,8 @@ download_mnist(
   base_url = mnist_url,
   verbose = FALSE,
   as = c("data.frame", "list"),
-  timeout = 1800
+  timeout = 1800,
+  split = c("all", "training", "testing")
 )
 ```
 
@@ -17,8 +18,10 @@ download_mnist(
 
 A data frame with 785 variables:
 
-- `px1`, `px2`, `px3` ... `px784`: Integer pixel value, from 0 (white)
-  to 255 (black).
+- `px1`, `px2`, `px3` ... `px784`: Integer pixel intensity from 0
+  to 255. The default palette in
+  [`show_mnist_digit()`](https://jlmelville.github.io/snedata/reference/show_mnist_digit.md)
+  displays low values as dark and high values as light.
 
 - `Label`: The digit represented by the image, in the range 0-9.
 
@@ -56,6 +59,13 @@ For more information about the original dataset see
   Minimum download timeout in seconds. The default is 30 minutes; a
   larger existing global R timeout is preserved.
 
+- split:
+
+  Download both splits in training-then-testing order (`"all"`), or just
+  the image and label files for `"training"` or `"testing"`. In list
+  results, `meta$id` counts rows from 1 within the returned dataset,
+  including when only the testing split is requested.
+
 ## Value
 
 If `as = "data.frame"`, a data frame containing the MNIST digits. If
@@ -64,9 +74,9 @@ and factor digit labels in `meta$label`.
 
 ## Details
 
-Downloads the image and label files for the training and test datasets
-from the <https://github.com/fgnt/mnist> mirror of the original MNIST
-files and converts them to a data frame or canonical list result.
+Downloads the image and label files for the requested splits from the
+<https://github.com/fgnt/mnist> mirror of the original MNIST files and
+converts them to a data frame or canonical list result.
 
 ## Note
 

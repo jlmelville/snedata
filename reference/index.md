@@ -131,5 +131,4 @@ Obtain point clouds, the Isomap Swiss roll, and text documents.
 
 - [`snedata-package`](https://jlmelville.github.io/snedata/reference/snedata.md)
   [`snedata`](https://jlmelville.github.io/snedata/reference/snedata.md)
-  : snedata: Dataset functions for Stochastic Neighbor Embedding and
-  related dimensionality reduction methods.
+  : snedata: Datasets for dimensionality reduction

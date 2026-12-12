@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">snedata</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9004</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,23 @@
       <small>Source: <a href="https://github.com/jlmelville/snedata/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9005" id="snedata-0009005">snedata 0.0.0.9005<a class="anchor" aria-label="anchor" href="#snedata-0009005"></a></h2>
+<p><em>December 11 2026</em></p>
+<ul><li>Fixed archive cleanup in the CIFAR-10, COIL and 20 Newsgroups downloaders. Paths containing wildcard characters could cause unrelated files and directories to be deleted.</li>
+<li>
+<code><a href="../reference/swiss_roll.html">swiss_roll()</a></code>, <code><a href="../reference/s_curve.html">s_curve()</a></code> and <code><a href="../reference/s_curve_hole.html">s_curve_hole()</a></code> now offer <code>as = "list"</code> with observed, noiseless and intrinsic coordinates and sampling metadata.</li>
+<li>Fixed <code><a href="../reference/two_clusters_data.html">two_clusters_data()</a></code> when only one cluster has a single dimension. Single-coordinate generators now consistently name that column <code>X1</code>. Gaussian, cube and simplex generators accept one color or one per point.</li>
+<li>The four MNIST-family downloaders accept <code>split = "training"</code> or <code>split = "testing"</code> to download only that split. IDs start at 1 in each returned result.</li>
+<li>
+<code>download_isomap_faces(as = "list")</code> keeps poses and lighting separate from the pixels. <code><a href="../reference/show_isomap_face.html">show_isomap_face()</a></code> accepts either return format.</li>
+<li>MNIST-family and Small NORB downloads check the expected dimensions and split sizes before reading the data. 20 Newsgroups now uses HTTPS and checks the archive’s SHA-256 digest on R 4.5 and later.</li>
+<li>
+<code>download_isomap_faces(compression = "none")</code> now selects the uncompressed mirror when <code>url</code> is omitted. Isomap downloads reject empty, nonnumeric or nonfinite matrices.</li>
+<li>Small NORB loads images in blocks to reduce peak memory use.</li>
+<li>COIL archives extract faster and list results identify the ZIP URL. Generators reuse colors for points with the same hue.</li>
+<li>MNIST, CIFAR and Frey viewers require a single integer row index in range.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9004" id="snedata-0009004">snedata 0.0.0.9004<a class="anchor" aria-label="anchor" href="#snedata-0009004"></a></h2>
 <p><em>October 29 2026</em>:</p>

@@ -16,7 +16,7 @@ show_mnist_digit(df, n, col = grDevices::gray(1:255/255), ...)
 
 - n:
 
-  Row index of the digit to display.
+  A single integer row index, starting at 1.
 
 - col:
 

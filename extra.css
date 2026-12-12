@@ -5,3 +5,10 @@
 [data-bs-theme="dark"] .navbar .text-danger {
   color: #ffb4b4 !important;
 }
+
+/* Keep the sidebar inside the page when a scrollbar takes up viewport space. */
+@media (max-width: 767.98px) {
+  .row > aside {
+    max-width: calc(100% - 1rem);
+  }
+}

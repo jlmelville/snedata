@@ -1,5 +1,42 @@
 # Changelog
 
+## snedata 0.0.0.9005
+
+*December 11 2026*
+
+- Fixed archive cleanup in the CIFAR-10, COIL and 20 Newsgroups
+  downloaders. Paths containing wildcard characters could cause
+  unrelated files and directories to be deleted.
+- [`swiss_roll()`](https://jlmelville.github.io/snedata/reference/swiss_roll.md),
+  [`s_curve()`](https://jlmelville.github.io/snedata/reference/s_curve.md)
+  and
+  [`s_curve_hole()`](https://jlmelville.github.io/snedata/reference/s_curve_hole.md)
+  now offer `as = "list"` with observed, noiseless and intrinsic
+  coordinates and sampling metadata.
+- Fixed
+  [`two_clusters_data()`](https://jlmelville.github.io/snedata/reference/two_clusters_data.md)
+  when only one cluster has a single dimension. Single-coordinate
+  generators now consistently name that column `X1`. Gaussian, cube and
+  simplex generators accept one color or one per point.
+- The four MNIST-family downloaders accept `split = "training"` or
+  `split = "testing"` to download only that split. IDs start at 1 in
+  each returned result.
+- `download_isomap_faces(as = "list")` keeps poses and lighting separate
+  from the pixels.
+  [`show_isomap_face()`](https://jlmelville.github.io/snedata/reference/show_isomap_face.md)
+  accepts either return format.
+- MNIST-family and Small NORB downloads check the expected dimensions
+  and split sizes before reading the data. 20 Newsgroups now uses HTTPS
+  and checks the archive’s SHA-256 digest on R 4.5 and later.
+- `download_isomap_faces(compression = "none")` now selects the
+  uncompressed mirror when `url` is omitted. Isomap downloads reject
+  empty, nonnumeric or nonfinite matrices.
+- Small NORB loads images in blocks to reduce peak memory use.
+- COIL archives extract faster and list results identify the ZIP URL.
+  Generators reuse colors for points with the same hue.
+- MNIST, CIFAR and Frey viewers require a single integer row index in
+  range.
+
 ## snedata 0.0.0.9004
 
 *October 29 2026*:

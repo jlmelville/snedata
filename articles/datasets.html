@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">snedata</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9004</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -205,15 +205,17 @@ Requires <code>R.matlab</code>.</td>
 <code>colors = "macro"</code> or <code>colors = "none"</code> to
 generate it without that optional dependency.</p>
 <p>MNIST contains handwritten digits. Fashion-MNIST substitutes clothing
-images and is designed as a harder drop-in benchmark; Kuzushiji-MNIST
-substitutes cursive Japanese characters. QMNIST extends the MNIST test
-set to 60,000 digits, giving 120,000 rows in total.</p>
+images and Kuzushiji-MNIST substitutes cursive Japanese characters.
+QMNIST reconstructs the digits from NIST and extends the test set to
+60,000 images, giving 120,000 rows in total. Corresponding MNIST and
+QMNIST images can differ at the pixel level, so their nearest neighbors
+can also differ.</p>
 </div>
 <div class="section level2">
 <h2 id="generate-a-local-dataset">Generate a local dataset<a class="anchor" aria-label="anchor" href="#generate-a-local-dataset"></a>
 </h2>
-<p>Synthetic datasets need no download or optional package. Here, the
-seed makes the sampled points reproducible.</p>
+<p>The sphere example needs no download or optional package. The seed
+makes the sampled points reproducible.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://jlmelville.github.io/snedata/">snedata</a></span><span class="op">)</span></span>
 <span></span>
@@ -230,32 +232,74 @@ column. The coordinate norm is 1 for every row, confirming that the
 points lie on the sphere’s surface.</p>
 </div>
 <div class="section level2">
+<h2 id="evaluate-an-unrolling">Evaluate an unrolling<a class="anchor" aria-label="anchor" href="#evaluate-an-unrolling"></a>
+</h2>
+<p>For a Swiss roll, use <code>data</code> as input to an embedding and
+compare the result with <code>intrinsic</code>. Measuring distance along
+the spiral gives the true width of the unrolled sheet. The angle
+<code>phi</code> alone would compress the outer turns.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">roll</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/swiss_roll.html">swiss_roll</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">1000</span>, as <span class="op">=</span> <span class="st">"list"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">roll</span><span class="op">$</span><span class="va">intrinsic</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##      arc_length    z</span></span>
+<span><span class="co">## [1,]      90.79 8.48</span></span>
+<span><span class="co">## [2,]      93.62 0.63</span></span>
+<span><span class="co">## [3,]      29.05 8.20</span></span>
+<span><span class="co">## [4,]      80.48 5.39</span></span>
+<span><span class="co">## [5,]      59.68 4.99</span></span>
+<span><span class="co">## [6,]      47.85 0.22</span></span></code></pre>
+<p>The S-curve generators also return <code>noiseless</code>
+coordinates. For <code><a href="../reference/s_curve_hole.html">s_curve_hole()</a></code> the unrolling can place two
+points close together even when a path on the surface has to go around
+the hole.</p>
+</div>
+<div class="section level2">
 <h2 id="work-with-downloaded-images">Work with downloaded images<a class="anchor" aria-label="anchor" href="#work-with-downloaded-images"></a>
 </h2>
-<p>The MNIST-family, CIFAR-10, Small NORB, and COIL downloaders default
-to the legacy wide data frame. Ask for <code>as = "list"</code> when you
-want the shared image-result structure. Its <code>data</code> matrix
-contains one observation per row: one image for MNIST, CIFAR-10, and
-COIL, and one stereo image pair for Small NORB. <code>meta</code>
-contains one matching row, with lower-case column names. Where a dataset
-has training and testing sets, <code>meta$split</code> records that
-identity explicitly. The <a href="../reference/image-results.html">canonical image-result
+<p>The MNIST-family, CIFAR-10, Small NORB, COIL and Isomap Faces
+downloaders default to a wide data frame. Ask for
+<code>as = "list"</code> when you want the shared image-result
+structure. Each row of <code>data</code> contains one image, or a stereo
+image pair for Small NORB. Each row has a matching row in
+<code>meta</code>. For training and testing sets,
+<code>meta$split</code> records which set each image belongs to. The <a href="../reference/image-results.html">canonical image-result
 reference</a> documents the complete schema.</p>
 <p>The following workflow requires network access and is not run while
 this article is built.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mnist</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_mnist.html">download_mnist</a></span><span class="op">(</span>as <span class="op">=</span> <span class="st">"list"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">training_rows</span> <span class="op">&lt;-</span> <span class="va">mnist</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">split</span> <span class="op">==</span> <span class="st">"training"</span></span>
-<span><span class="va">mnist_training</span> <span class="op">&lt;-</span> <span class="va">mnist</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="va">training_rows</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">mnist_training</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/show_mnist_digit.html">show_mnist_digit</a></span><span class="op">(</span><span class="va">mnist</span>, <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">training_rows</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
-<p><code>mnist_training</code> has 60,000 rows and 784 pixel columns,
-and the final call displays the first training digit. QMNIST,
-Fashion-MNIST, and Kuzushiji-MNIST use the same visualization helper;
-CIFAR-10, Small NORB, and COIL have the matching helpers shown in the
-selection table.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mnist</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_mnist.html">download_mnist</a></span><span class="op">(</span></span>
+<span>  split <span class="op">=</span> <span class="st">"training"</span>,</span>
+<span>  as <span class="op">=</span> <span class="st">"list"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">mnist</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/show_mnist_digit.html">show_mnist_digit</a></span><span class="op">(</span><span class="va">mnist</span>, <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><code>mnist$data</code> has 60,000 rows and 784 pixel columns, and
+the final call displays the first training digit. QMNIST, Fashion-MNIST,
+and Kuzushiji-MNIST use the same visualization helper. For CIFAR-10,
+Small NORB and COIL, see the matching helpers in the selection
+table.</p>
+<p>For the Isomap face images,
+<code>download_isomap_faces(as = "list")</code> keeps
+<code>pose1</code>, <code>pose2</code> and <code>lighting</code> in
+<code>meta</code>. Embed only <code>data</code>, then color the
+embedding by one of these variables to see what it captures.</p>
+<p>To reuse a download in another R session, save the whole result so
+the labels and split information stay with the pixels.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">mnist</span>, <span class="st">"mnist.rds"</span><span class="op">)</span></span>
+<span><span class="va">mnist</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"mnist.rds"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="prepare-20-newsgroups-for-an-embedding">Prepare 20 Newsgroups for an embedding<a class="anchor" aria-label="anchor" href="#prepare-20-newsgroups-for-an-embedding"></a>
+</h2>
+<p><code><a href="../reference/download_twenty_newsgroups.html">download_twenty_newsgroups()</a></code> keeps the full message in
+<code>Text</code>. Headers can reveal the newsgroup, signatures can
+group posts by author, and quoted replies can make two messages look
+similar because they share a passage. If you want to compare topics, try
+removing these parts before vectorizing the text. Compare a few nearest
+neighbors with and without that step to see what drives the
+similarity.</p>
 </div>
 <div class="section level2">
 <h2 id="sources-and-terms-for-externally-supplied-data">Sources and terms for externally supplied data<a class="anchor" aria-label="anchor" href="#sources-and-terms-for-externally-supplied-data"></a>
@@ -343,9 +387,9 @@ separate dataset license was identified on those pages.</td>
 <tr class="even">
 <td>20 Newsgroups</td>
 <td>Jason Rennie’s <a href="http://qwone.com/~jason/20Newsgroups/" class="external-link">20
-Newsgroups page</a> provides the by-date archive used here; the
-collection is associated with Lang (1995), <em>Newsweeder: Learning to
-Filter Netnews</em>.</td>
+Newsgroups page</a> describes the by-date archive downloaded from the <a href="https://ndownloader.figshare.com/files/5975967" class="external-link">Figshare
+mirror</a>. The collection is associated with Lang (1995),
+<em>Newsweeder: Learning to Filter Netnews</em>.</td>
 <td>No separate terms were identified on the by-date source page. The <a href="https://kdd.ics.uci.edu/databases/20newsgroups/20newsgroups.data.html" class="external-link">UCI
 record for the related original collection</a> permits free educational
 use with attribution.</td>

@@ -5,33 +5,44 @@ Simulation data randomly sampled from an S-shaped curve with a hole.
 ## Usage
 
 ``` r
-s_curve_hole(n_samples = 100, noise = 0)
+s_curve_hole(n_samples = 100, noise = 0, as = c("data.frame", "list"))
 ```
 
 ## Arguments
 
 - n_samples:
 
-  The number of points to create making up the S-shaped curve. Fewer
-  than `n_samples` points will be returned because some are removed to
-  make the hole.
+  The number of points to create making up the S-shaped curve. The
+  result may have fewer rows after removing points for the hole.
 
 - noise:
 
   Add random noise normally-distributed with mean 0 and standard
   deviation `noise`.
 
+- as:
+
+  Return a `"data.frame"` (default) or a `"list"` with the underlying
+  coordinates for evaluating an embedding.
+
 ## Value
 
-Data frame with `x`, `y`, `z` columns containing the coordinates of the
-points and `color` the RGB color.
+The data frame or list described in
+[`s_curve()`](https://jlmelville.github.io/snedata/reference/s_curve.md),
+restricted to the retained points. Colors use the full sample's scale.
 
 ## Details
 
 Creates a series of points sampled from an S-shaped curve in 3D, with
 optional normally-distributed noise. The S shape is oriented such that
-you should be able to see it if you plot the X and Z columns. There is a
-circular hole in the middle of the curve, centered at Y = 1.
+you should be able to see it if you plot `x` against `z`. Points whose
+observed squared distance from `(0, 1, 0)` is at most 0.3 are removed
+after adding noise. The same rows are removed from every output
+component.
+
+The intrinsic coordinates unwrap the original surface. Straight lines
+across the hole underestimate geodesic distances when paths must go
+around the missing region.
 
 Points are colored based on their distance along the curve.
 

@@ -16,7 +16,7 @@ show_frey_face(df, n, col = grDevices::gray(1/12:1))
 
 - n:
 
-  Frame index of the image to display.
+  A single integer frame index, starting at 1.
 
 - col:
 

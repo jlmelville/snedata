@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">snedata</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9004</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,8 @@
 <span>  url <span class="op">=</span> <span class="va">isomap_faces_url</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  timeout <span class="op">=</span> <span class="fl">1800</span>,</span>
-<span>  compression <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"compress"</span>, <span class="st">"none"</span><span class="op">)</span></span>
+<span>  compression <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"compress"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  as <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"data.frame"</span>, <span class="st">"list"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -67,8 +68,7 @@ dataset.</p></li>
 
 <dl><dt id="arg-url">url<a class="anchor" aria-label="anchor" href="#arg-url"></a></dt>
 <dd><p>URL of the Matlab data file. If omitted, uses the uncompressed
-mirror by default. If <code>compression</code> is supplied without <code>url</code>, uses the
-archived Stanford file instead.</p></dd>
+mirror unless you request the archive with <code>compression = "compress"</code>.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -85,13 +85,21 @@ minutes; a larger existing global R timeout is preserved.</p></dd>
 <dd><p>Compression used by <code>url</code>: <code>"compress"</code> for Unix
 <code>compress</code> files, or <code>"none"</code> for uncompressed Matlab files. When omitted,
 uses <code>"none"</code> with the default mirror and <code>"compress"</code> with a supplied
-<code>url</code>. Supplying <code>"none"</code> without a <code>url</code> selects the compressed archived
-file and will fail; provide the URL of an uncompressed file instead.</p></dd>
+<code>url</code>.</p></dd>
+
+
+<dt id="arg-as">as<a class="anchor" aria-label="anchor" href="#arg-as"></a></dt>
+<dd><p>Return the original <code>"data.frame"</code> or a canonical image <code>"list"</code>.
+For list output, a custom MAT file must include a one-row <code>lights</code>
+matrix with one value per face.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Data frame containing the Isomap face-pose dataset.</p>
+    <p>By default, a data frame with pixels and poses. With <code>as = "list"</code>,
+the <a href="image-results.html">canonical image result</a> contains only pixels in
+<code>data</code>. Each row of <code>meta</code> gives the image index <code>id</code> (starting at 1),
+<code>pose1</code>, <code>pose2</code> and the original <code>lighting</code> value.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

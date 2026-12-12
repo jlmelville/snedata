@@ -9,7 +9,8 @@ download_fashion_mnist(
   base_url = fashion_mnist_url,
   verbose = FALSE,
   as = c("data.frame", "list"),
-  timeout = 1800
+  timeout = 1800,
+  split = c("all", "training", "testing")
 )
 ```
 
@@ -17,8 +18,10 @@ download_fashion_mnist(
 
 A data frame with 786 variables:
 
-- `px1`, `px2`, `px3` ... `px784`: Integer pixel value, from 0 (white)
-  to 255 (black).
+- `px1`, `px2`, `px3` ... `px784`: Integer pixel intensity from 0
+  to 255. The default palette in
+  [`show_mnist_digit()`](https://jlmelville.github.io/snedata/reference/show_mnist_digit.md)
+  displays low values as dark and high values as light.
 
 - `Label`: The fashion item represented by the image, in the range 0-9.
 
@@ -83,6 +86,13 @@ For more information see
   Minimum download timeout in seconds. The default is 30 minutes; a
   larger existing global R timeout is preserved.
 
+- split:
+
+  Download both splits in training-then-testing order (`"all"`), or just
+  the image and label files for `"training"` or `"testing"`. In list
+  results, `meta$id` counts rows from 1 within the returned dataset,
+  including when only the testing split is requested.
+
 ## Value
 
 A data frame containing Fashion-MNIST, or a canonical image result with
@@ -90,9 +100,9 @@ A data frame containing Fashion-MNIST, or a canonical image result with
 
 ## Details
 
-Downloads the image and label files for the training and test datasets
-and converts them to a data frame or canonical image result. The dataset
-is intended to be a drop-in replacement for the MNIST digits dataset but
+Downloads the image and label files for the requested splits and
+converts them to a data frame or canonical image result. The dataset is
+intended to be a drop-in replacement for the MNIST digits dataset but
 with more relevance for benchmarking machine learning algorithms (i.e.
 it's more difficult).
 

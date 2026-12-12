@@ -9,7 +9,8 @@ download_isomap_faces(
   url = isomap_faces_url,
   verbose = FALSE,
   timeout = 1800,
-  compression = c("compress", "none")
+  compression = c("compress", "none"),
+  as = c("data.frame", "list")
 )
 ```
 
@@ -27,8 +28,7 @@ A data frame with 698 rows and 4,098 variables:
 - url:
 
   URL of the Matlab data file. If omitted, uses the uncompressed mirror
-  by default. If `compression` is supplied without `url`, uses the
-  archived Stanford file instead.
+  unless you request the archive with `compression = "compress"`.
 
 - verbose:
 
@@ -44,12 +44,21 @@ A data frame with 698 rows and 4,098 variables:
   Compression used by `url`: `"compress"` for Unix `compress` files, or
   `"none"` for uncompressed Matlab files. When omitted, uses `"none"`
   with the default mirror and `"compress"` with a supplied `url`.
-  Supplying `"none"` without a `url` selects the compressed archived
-  file and will fail; provide the URL of an uncompressed file instead.
+
+- as:
+
+  Return the original `"data.frame"` or a canonical image `"list"`. For
+  list output, a custom MAT file must include a one-row `lights` matrix
+  with one value per face.
 
 ## Value
 
-Data frame containing the Isomap face-pose dataset.
+By default, a data frame with pixels and poses. With `as = "list"`, the
+[canonical image
+result](https://jlmelville.github.io/snedata/reference/image-results.md)
+contains only pixels in `data`. Each row of `meta` gives the image index
+`id` (starting at 1), `pose1`, `pose2` and the original `lighting`
+value.
 
 ## Details
 

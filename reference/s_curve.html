@@ -11,7 +11,7 @@ function sklearn.datasets.make_s_curve."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">snedata</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9004</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,7 @@ function <code>sklearn.datasets.make_s_curve</code>.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">s_curve</span><span class="op">(</span>n_samples <span class="op">=</span> <span class="fl">100</span>, noise <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">s_curve</span><span class="op">(</span>n_samples <span class="op">=</span> <span class="fl">100</span>, noise <span class="op">=</span> <span class="fl">0</span>, as <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"data.frame"</span>, <span class="st">"list"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -67,17 +67,27 @@ function <code>sklearn.datasets.make_s_curve</code>.</p>
 <dd><p>Add random noise normally-distributed with mean 0 and standard
 deviation <code>noise</code>.</p></dd>
 
+
+<dt id="arg-as">as<a class="anchor" aria-label="anchor" href="#arg-as"></a></dt>
+<dd><p>Return a <code>"data.frame"</code> (default) or a <code>"list"</code> with the
+underlying coordinates for evaluating an embedding.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Data frame with <code>x</code>, <code>y</code>, <code>z</code> columns containing the
-coordinates of the points and <code>color</code> the RGB color.</p>
-    </div>
+    <p>By default, a data frame with <code>x</code>, <code>y</code>, <code>z</code> and <code>color</code> columns.
+With <code>as = "list"</code>, each component has one row per sample.</p><ul><li><p><code>data</code> is the observed three-column coordinate matrix.</p></li>
+<li><p><code>intrinsic</code> is the unrolled two-column matrix of signed arc length
+<code>t</code> from the middle of the S and height <code>y</code>, both before adding noise.</p></li>
+<li><p><code>meta</code> is a data frame with the sampling parameters <code>t</code> and <code>y</code>,
+plus <code>color</code>.</p></li>
+<li><p><code>noiseless</code> is the three-column coordinate matrix before adding noise.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Creates a series of points sampled from an S-shaped curve in 3D, with
 optional normally-distributed noise. The S shape is oriented such that you
-should be able to see it if you plot the X and Z columns.</p>
+should be able to see it if you plot <code>x</code> against <code>z</code>.</p>
 <p>Points are colored based on their distance along the curve.</p>
     </div>
     <div class="section level2">

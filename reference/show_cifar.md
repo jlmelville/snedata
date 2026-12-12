@@ -16,7 +16,7 @@ show_cifar(df, n, interpolate = FALSE)
 
 - n:
 
-  Row index of the image to display.
+  A single integer row index, starting at 1.
 
 - interpolate:
 

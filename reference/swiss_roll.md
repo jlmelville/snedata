@@ -6,7 +6,13 @@ dimensions.
 ## Usage
 
 ``` r
-swiss_roll(n = 1000, min_phi = 1.5 * pi, max_phi = 4.5 * pi, max_z = 10)
+swiss_roll(
+  n = 1000,
+  min_phi = 1.5 * pi,
+  max_phi = 4.5 * pi,
+  max_z = 10,
+  as = c("data.frame", "list")
+)
 ```
 
 ## Arguments
@@ -25,13 +31,28 @@ swiss_roll(n = 1000, min_phi = 1.5 * pi, max_phi = 4.5 * pi, max_z = 10)
 
 - max_z:
 
-  Maximum value of the `z` range to sample from (minimum values is
-  always 0).
+  Upper limit for `z`. The lower limit is zero.
+
+- as:
+
+  Return a `"data.frame"` (default) or a `"list"` with the underlying
+  coordinates for evaluating an embedding.
 
 ## Value
 
-Data frame with `x`, `y`, `z` columns containing the coordinates of the
-points and `color` the RGB color.
+By default, a data frame with `x`, `y`, `z` and `color` columns. With
+`as = "list"`, each component has one row per sample.
+
+- `data` is the observed three-column coordinate matrix.
+
+- `intrinsic` is the unrolled two-column matrix. Its coordinates are arc
+  length along the spiral measured from angle zero and height `z`.
+  Euclidean distances here give distances along the surface.
+
+- `meta` is a data frame of sampling parameters `phi` (radians) and `z`,
+  plus `color`.
+
+- `noiseless` equals `data` because the roll has no added noise.
 
 ## Details
 
@@ -51,10 +72,8 @@ where `phi` is sampled between `3 * pi / 2` and `4.5 * pi`, and `z` is
 sampled between 0 and 10. The ranges of `phi` and `z` can be modified,
 if desired.
 
-Points are colored based on the value of phi. If you unrolled the
-manifold into a flat sheet, you would see the color change linearly in
-the direction you unrolled it. Or just plot the x-y cross section (see
-the examples).
+Hue varies with the angle `phi`. Equal changes in angle cover more arc
+length towards the outside of the spiral.
 
 ## References
 

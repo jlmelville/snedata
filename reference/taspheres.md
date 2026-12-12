@@ -1,7 +1,11 @@
 # High Dimensional Spheres Dataset
 
-Creates a dataframe consisting of samples from the d-spheres of radius
-`r` enclosed within a larger d-sphere of radius `5 * r`.
+Samples points on small d-spheres of radius `r` and on a larger d-sphere
+of radius `5 * r` centered at the origin. Each coordinate of a small
+sphere's center is drawn independently from a normal distribution with
+mean zero and standard deviation `10 / sqrt(d)`. These shifts are
+unbounded, so some or all small spheres may extend outside the large
+sphere, especially for small `r`.
 
 ## Usage
 

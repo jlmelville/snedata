@@ -12,12 +12,12 @@ show_isomap_face(df, n, col = grDevices::gray(1:255/255), ...)
 
 - df:
 
-  Data frame containing Isomap faces, as returned by
+  A data frame or canonical list returned by
   [`download_isomap_faces()`](https://jlmelville.github.io/snedata/reference/download_isomap_faces.md).
 
 - n:
 
-  Row index of the image to display.
+  A single integer row index, starting at 1.
 
 - col:
 

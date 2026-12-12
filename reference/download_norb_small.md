@@ -18,11 +18,11 @@ download_norb_small(
 
 A data frame with 18,439 variables:
 
-- `c0px1`, `c0px2`, `c0px3` ... `c0px9216`: Integer pixel value, from 0
-  (white) to 255 (black) for the first image in the pair
+- `c0px1`, `c0px2`, `c0px3` ... `c0px9216`: Integer pixel intensity from
+  0 to 255 for the first image in the pair
 
-- `c1px1`, `c1px2`, `c1px3` ... `c1px9216`: Integer pixel value, from 0
-  (white) to 255 (black) for the second image in the pair
+- `c1px1`, `c1px2`, `c1px3` ... `c1px9216`: Integer pixel intensity from
+  0 to 255 for the second image in the pair
 
 - `Instance`: The index of the toy in a particular category, represented
   by a factor in the range 0-9. The training set consists of instances
@@ -35,19 +35,21 @@ A data frame with 18,439 variables:
 - `Azimuth`: The azimuth, represented by a factor in the range 0, 2, 4
   .. 34. Multiply by ten to get the value in degrees.
 
-- `Lighting`: The lighting condition, represened by a factor in the
+- `Lighting`: The lighting condition, represented by a factor in the
   range 0-5.
 
 - `Label`: The toy category, represented by a factor in the range 0-4.
 
-- `Split`: Whether the toy in is in the `training` or `testing` set,
+- `Split`: Whether the toy is in the `training` or `testing` set,
   represented by a factor
 
 - `Description`: The name of the toy category associated with `Label`,
   represented by a factor.
 
-The pixel features are organized row-wise from the top left of each
-image. The `Label` levels correspond to:
+Pixels are stored row-wise from the top left of each image.
+[`show_norb_object()`](https://jlmelville.github.io/snedata/reference/show_norb_object.md)
+displays low intensities as dark and high ones as light. The `Label`
+levels correspond to:
 
 - `0`: Four-legged animal
 
@@ -91,9 +93,11 @@ For more information see
   Return format. Use `"data.frame"` for the original data frame shape,
   or `"list"` for the canonical image result described in
   [`download_mnist()`](https://jlmelville.github.io/snedata/reference/download_mnist.md).
-  For `split = "all"`, the integer pixel matrix uses about 3.34 GiB; the
-  wide data-frame result needs additional memory. Use `"list"` if that
-  result is sufficient.
+  Each split needs about 1.67 GiB for the integer pixel matrix. The
+  combined matrix needs 3.34 GiB, plus space for a split and temporary
+  buffers during loading. In local tests with R 4.6 on macOS, peak
+  memory was about 2.5 GiB for training alone and 6.1 GiB for both
+  splits with `as = "list"`. Allow extra space for a data frame.
 
 - timeout:
 
@@ -113,7 +117,7 @@ and converts them to a data frame or canonical list result.
 
 The Small NORB dataset contains images of 50 toys. The toys are divided
 into five categories (animal, human, airplane, truck, car) with ten
-examples per category. Each object was then images under 6 different
+examples per category. Each object was then imaged under 6 different
 lighting conditions, 9 elevations and 18 different azimuths, so there
 are 972 images per toy. The process was then repeated with a different
 camera, so there are actually 1,944 images per toy. This dataset stores
@@ -138,20 +142,8 @@ Recognition (CVPR) 2004* (pp. 97-104). IEEE.
 
 ``` r
 if (FALSE) { # \dontrun{
-# download the data set as a canonical list
-norb <- download_norb_small(verbose = TRUE, as = "list")
-
-# first 24,300 instances are the training set
-norb_train <- head(norb$data, 24300)
-# the remaining 24,300 are the test set
-norb_test <- tail(norb$data, 24300)
-
-# Or equivalently
-norb_train2 <- norb$data[norb$meta$split == "training", ]
-norb_test2 <- norb$data[norb$meta$split == "testing", ]
-
-identical(norb_train, norb_train2) # TRUE
-identical(norb_test, norb_test2) # also TRUE
+# Load just the 24,300 training pairs to reduce peak memory use
+norb <- download_norb_small(split = "training", as = "list")
 
 # PCA on 1000 examples
 sample_rows <- sample(nrow(norb$data), 1000)

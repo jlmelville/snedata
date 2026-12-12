@@ -42,7 +42,7 @@ show_norb_object(
 
 - lighting:
 
-  The lighting condition, represened by an integer in the range 0-5.
+  The lighting condition, represented by an integer in the range 0-5.
 
 ## Details
 

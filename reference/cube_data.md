@@ -20,7 +20,7 @@ cube_data(n, dim, color = "#003399")
 
 - color:
 
-  Color to apply to each point.
+  A single color or a vector of `n` colors.
 
 ## Value
 
@@ -29,8 +29,8 @@ color in the `color` column.
 
 ## Details
 
-Create a dataset of the of points randomly sampled from a unit cube of
-the specified dimension.
+Create a dataset of points randomly sampled from a unit cube of the
+specified dimension.
 
 ## References
 

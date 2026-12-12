@@ -29,14 +29,16 @@ requires `colorspace` for its default full plotting colors. Use
 optional dependency.
 
 MNIST contains handwritten digits. Fashion-MNIST substitutes clothing
-images and is designed as a harder drop-in benchmark; Kuzushiji-MNIST
-substitutes cursive Japanese characters. QMNIST extends the MNIST test
-set to 60,000 digits, giving 120,000 rows in total.
+images and Kuzushiji-MNIST substitutes cursive Japanese characters.
+QMNIST reconstructs the digits from NIST and extends the test set to
+60,000 images, giving 120,000 rows in total. Corresponding MNIST and
+QMNIST images can differ at the pixel level, so their nearest neighbors
+can also differ.
 
 ## Generate a local dataset
 
-Synthetic datasets need no download or optional package. Here, the seed
-makes the sampled points reproducible.
+The sphere example needs no download or optional package. The seed makes
+the sampled points reproducible.
 
 ``` r
 
@@ -61,16 +63,41 @@ The result has 200 rows, three coordinate columns, and a color column.
 The coordinate norm is 1 for every row, confirming that the points lie
 on the sphere’s surface.
 
+## Evaluate an unrolling
+
+For a Swiss roll, use `data` as input to an embedding and compare the
+result with `intrinsic`. Measuring distance along the spiral gives the
+true width of the unrolled sheet. The angle `phi` alone would compress
+the outer turns.
+
+``` r
+
+set.seed(42)
+roll <- swiss_roll(n = 1000, as = "list")
+head(round(roll$intrinsic, 2))
+```
+
+    ##      arc_length    z
+    ## [1,]      90.79 8.48
+    ## [2,]      93.62 0.63
+    ## [3,]      29.05 8.20
+    ## [4,]      80.48 5.39
+    ## [5,]      59.68 4.99
+    ## [6,]      47.85 0.22
+
+The S-curve generators also return `noiseless` coordinates. For
+[`s_curve_hole()`](https://jlmelville.github.io/snedata/reference/s_curve_hole.md)
+the unrolling can place two points close together even when a path on
+the surface has to go around the hole.
+
 ## Work with downloaded images
 
-The MNIST-family, CIFAR-10, Small NORB, and COIL downloaders default to
-the legacy wide data frame. Ask for `as = "list"` when you want the
-shared image-result structure. Its `data` matrix contains one
-observation per row: one image for MNIST, CIFAR-10, and COIL, and one
-stereo image pair for Small NORB. `meta` contains one matching row, with
-lower-case column names. Where a dataset has training and testing sets,
-`meta$split` records that identity explicitly. The [canonical
-image-result
+The MNIST-family, CIFAR-10, Small NORB, COIL and Isomap Faces
+downloaders default to a wide data frame. Ask for `as = "list"` when you
+want the shared image-result structure. Each row of `data` contains one
+image, or a stereo image pair for Small NORB. Each row has a matching
+row in `meta`. For training and testing sets, `meta$split` records which
+set each image belongs to. The [canonical image-result
 reference](https://jlmelville.github.io/snedata/reference/image-results.md)
 documents the complete schema.
 
@@ -79,19 +106,41 @@ article is built.
 
 ``` r
 
-mnist <- download_mnist(as = "list")
-
-training_rows <- mnist$meta$split == "training"
-mnist_training <- mnist$data[training_rows, ]
-dim(mnist_training)
-
-show_mnist_digit(mnist, which(training_rows)[1])
+mnist <- download_mnist(
+  split = "training",
+  as = "list"
+)
+dim(mnist$data)
+show_mnist_digit(mnist, 1)
 ```
 
-`mnist_training` has 60,000 rows and 784 pixel columns, and the final
-call displays the first training digit. QMNIST, Fashion-MNIST, and
-Kuzushiji-MNIST use the same visualization helper; CIFAR-10, Small NORB,
-and COIL have the matching helpers shown in the selection table.
+`mnist$data` has 60,000 rows and 784 pixel columns, and the final call
+displays the first training digit. QMNIST, Fashion-MNIST, and
+Kuzushiji-MNIST use the same visualization helper. For CIFAR-10, Small
+NORB and COIL, see the matching helpers in the selection table.
+
+For the Isomap face images, `download_isomap_faces(as = "list")` keeps
+`pose1`, `pose2` and `lighting` in `meta`. Embed only `data`, then color
+the embedding by one of these variables to see what it captures.
+
+To reuse a download in another R session, save the whole result so the
+labels and split information stay with the pixels.
+
+``` r
+
+saveRDS(mnist, "mnist.rds")
+mnist <- readRDS("mnist.rds")
+```
+
+## Prepare 20 Newsgroups for an embedding
+
+[`download_twenty_newsgroups()`](https://jlmelville.github.io/snedata/reference/download_twenty_newsgroups.md)
+keeps the full message in `Text`. Headers can reveal the newsgroup,
+signatures can group posts by author, and quoted replies can make two
+messages look similar because they share a passage. If you want to
+compare topics, try removing these parts before vectorizing the text.
+Compare a few nearest neighbors with and without that step to see what
+drives the similarity.
 
 ## Sources and terms for externally supplied data
 
@@ -113,7 +162,7 @@ intended use.
 | CIFAR-10 | The [CIFAR-10 source page](https://cave.cs.toronto.edu/kriz/cifar.html) and Krizhevsky (2009), *Learning Multiple Layers of Features from Tiny Images*. | The source page requests citation and supplies archive checksums; no separate dataset license is stated there. |
 | Small NORB | The [NORB source and terms page](https://cs.nyu.edu/~yann/data/norb-v1.0/) and LeCun, Huang, and Bottou (2004), *Learning Methods for Generic Object Recognition with Invariance to Pose and Lighting*. | The source permits research use, prohibits sale, and requests citation. |
 | COIL-20 and COIL-100 | Columbia’s [COIL-20](https://cave.cs.columbia.edu/repository/COIL-20) and [COIL-100](https://cave.cs.columbia.edu/repository/COIL-100) pages and the corresponding Nene, Nayar, and Murase (1996) technical reports. | The source pages provide download and citation information; no separate dataset license was identified on those pages. |
-| 20 Newsgroups | Jason Rennie’s [20 Newsgroups page](http://qwone.com/~jason/20Newsgroups/) provides the by-date archive used here; the collection is associated with Lang (1995), *Newsweeder: Learning to Filter Netnews*. | No separate terms were identified on the by-date source page. The [UCI record for the related original collection](https://kdd.ics.uci.edu/databases/20newsgroups/20newsgroups.data.html) permits free educational use with attribution. |
+| 20 Newsgroups | Jason Rennie’s [20 Newsgroups page](http://qwone.com/~jason/20Newsgroups/) describes the by-date archive downloaded from the [Figshare mirror](https://ndownloader.figshare.com/files/5975967). The collection is associated with Lang (1995), *Newsweeder: Learning to Filter Netnews*. | No separate terms were identified on the by-date source page. The [UCI record for the related original collection](https://kdd.ics.uci.edu/databases/20newsgroups/20newsgroups.data.html) permits free educational use with attribution. |
 | Mammoth point clouds | The JSON files come from [Understanding UMAP](https://github.com/PAIR-code/understanding-umap), which describes their downsampling from the [Smithsonian woolly mammoth model](https://3d.si.edu/object/3d/mammuthus-primigenius-blumbach:341c96cd-f967-4540-8ed1-d3fc56d31f12). | The Smithsonian model is CC0; the Understanding UMAP repository is Apache-2.0 licensed. |
 | Isomap Swiss roll and faces | Swiss roll is downloaded from an [archived MIT file](https://web.archive.org/web/20151031205619id_/http://web.mit.edu/cocosci/isomap/swiss_roll_data.mat); faces default to a commit-pinned mirror in [Mashimo/datascience](https://github.com/Mashimo/datascience). Cite Tenenbaum, de Silva, and Langford (2000), *A Global Geometric Framework for Nonlinear Dimensionality Reduction*. | No separate dataset terms were identified on the archived source pages. Terms for the faces mirror have not been assessed. |
 | Frey and Olivetti faces | Supplied by the suggested [`RnavGraphImageData`](https://cran.r-project.org/package=RnavGraphImageData) package, whose documentation traces both datasets to Sam Roweis’s data page and credits Brendan Frey and AT&T Laboratories Cambridge respectively. | These are not downloaded or redistributed by `snedata`; no separate dataset terms were identified in the supplying package documentation. |

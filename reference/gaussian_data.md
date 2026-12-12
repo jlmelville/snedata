@@ -24,12 +24,12 @@ gaussian_data(n, dim, sd = 1, color = NULL)
 
 - color:
 
-  Color to assign to the data points.
+  A single color, a vector of `n` colors, or `NULL` (the default).
 
 ## Value
 
-Data frame with coordinates in the `X1`, `X2` ... `Xdim` columns, and
-color in the `color` column.
+A data frame with coordinate columns `X1` through `Xdim`. Supplying
+colors adds a `color` column.
 
 ## Details
 

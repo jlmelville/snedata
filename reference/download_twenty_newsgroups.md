@@ -2,7 +2,9 @@
 
 Downloads the 20 Newsgroups dataset, which contains approximately 20,000
 newsgroup documents from 20 different newsgroups. The distribution is
-approximately balanced.
+approximately balanced. The by-date archive comes from the Figshare
+mirror used by scikit-learn. On R 4.5 and later the downloader verifies
+the archive's SHA-256 checksum before extraction.
 
 ## Usage
 

@@ -20,7 +20,7 @@ Wang and co-workers (2021) and some related dimensionality reduction
 methods, specifically the effect of initialization on what should be an
 "easy" dataset to embed.
 
-Points are colored based on their distance along the curve.
+Hue varies with the `x` coordinate, even where the curve is steep.
 
 ## References
 

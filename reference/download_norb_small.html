@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">snedata</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9004</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -58,10 +58,10 @@
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
     <p>A data frame with 18,439 variables:</p><ul><li><p><code>c0px1</code>, <code>c0px2</code>, <code>c0px3</code> ... <code>c0px9216</code>: Integer
-pixel value, from 0 (white) to 255 (black) for the first image in the
+pixel intensity from 0 to 255 for the first image in the
 pair</p></li>
 <li><p><code>c1px1</code>, <code>c1px2</code>, <code>c1px3</code> ... <code>c1px9216</code>: Integer
-pixel value, from 0 (white) to 255 (black) for the second image in the
+pixel intensity from 0 to 255 for the second image in the
 pair</p></li>
 <li><p><code>Instance</code>: The index of the toy in a particular category,
 represented by a factor in the range 0-9. The training set consists of
@@ -71,15 +71,16 @@ factor in the range 0-8. These represent elevations of 30 to 70 degrees
 from the horizontal, in increments of 5 degrees.</p></li>
 <li><p><code>Azimuth</code>: The azimuth, represented by a factor in the range
 0, 2, 4 .. 34. Multiply by ten to get the value in degrees.</p></li>
-<li><p><code>Lighting</code>: The lighting condition, represened by a factor in
+<li><p><code>Lighting</code>: The lighting condition, represented by a factor in
 the range 0-5.</p></li>
 <li><p><code>Label</code>: The toy category, represented by a factor in the
 range 0-4.</p></li>
-<li><p><code>Split</code>: Whether the toy in is in the <code>training</code> or
+<li><p><code>Split</code>: Whether the toy is in the <code>training</code> or
 <code>testing</code> set, represented by a factor</p></li>
 <li><p><code>Description</code>: The name of the toy category associated with
 <code>Label</code>, represented by a factor.</p></li>
-</ul><p>The pixel features are organized row-wise from the top left of each image.
+</ul><p>Pixels are stored row-wise from the top left of each image.
+<code><a href="show_norb_object.html">show_norb_object()</a></code> displays low intensities as dark and high ones as light.
 The <code>Label</code> levels correspond to:</p><ul><li><p><code>0</code>: Four-legged animal</p></li>
 <li><p><code>1</code>: Human figure</p></li>
 <li><p><code>2</code>: Airplane</p></li>
@@ -115,9 +116,11 @@ and testing sets, or <code>"training"</code> or <code>"testing"</code> for one s
 <dt id="arg-as">as<a class="anchor" aria-label="anchor" href="#arg-as"></a></dt>
 <dd><p>Return format. Use <code>"data.frame"</code> for the original data frame
 shape, or <code>"list"</code> for the canonical image result described in
-<code><a href="download_mnist.html">download_mnist()</a></code>. For <code>split = "all"</code>, the integer pixel matrix uses about 3.34 GiB; the wide data-frame
-result needs additional memory. Use <code>"list"</code> if that result is
-sufficient.</p></dd>
+<code><a href="download_mnist.html">download_mnist()</a></code>. Each split needs about 1.67 GiB for the integer
+pixel matrix. The combined matrix needs 3.34 GiB, plus space for a
+split and temporary buffers during loading. In local tests with R 4.6
+on macOS, peak memory was about 2.5 GiB for training alone and 6.1 GiB
+for both splits with <code>as = "list"</code>. Allow extra space for a data frame.</p></dd>
 
 
 <dt id="arg-timeout">timeout<a class="anchor" aria-label="anchor" href="#arg-timeout"></a></dt>
@@ -137,7 +140,7 @@ image-pair matrix and lower-case metadata names in <code>meta</code>.</p>
 converts them to a data frame or canonical list result.</p>
 <p>The Small NORB dataset contains images of 50 toys. The toys are divided into
 five categories (animal, human, airplane, truck, car) with ten examples per
-category. Each object was then images under 6 different lighting conditions,
+category. Each object was then imaged under 6 different lighting conditions,
 9 elevations and 18 different azimuths, so there are 972 images per toy. The
 process was then repeated with a different camera, so there are actually
 1,944 images per toy. This dataset stores each pair of images for a
@@ -162,20 +165,8 @@ IEEE.
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="co"># download the data set as a canonical list</span></span></span>
-<span class="r-in"><span><span class="va">norb</span> <span class="op">&lt;-</span> <span class="fu">download_norb_small</span><span class="op">(</span>verbose <span class="op">=</span> <span class="cn">TRUE</span>, as <span class="op">=</span> <span class="st">"list"</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># first 24,300 instances are the training set</span></span></span>
-<span class="r-in"><span><span class="va">norb_train</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">norb</span><span class="op">$</span><span class="va">data</span>, <span class="fl">24300</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># the remaining 24,300 are the test set</span></span></span>
-<span class="r-in"><span><span class="va">norb_test</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">norb</span><span class="op">$</span><span class="va">data</span>, <span class="fl">24300</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Or equivalently</span></span></span>
-<span class="r-in"><span><span class="va">norb_train2</span> <span class="op">&lt;-</span> <span class="va">norb</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="va">norb</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">split</span> <span class="op">==</span> <span class="st">"training"</span>, <span class="op">]</span></span></span>
-<span class="r-in"><span><span class="va">norb_test2</span> <span class="op">&lt;-</span> <span class="va">norb</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="va">norb</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">split</span> <span class="op">==</span> <span class="st">"testing"</span>, <span class="op">]</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">norb_train</span>, <span class="va">norb_train2</span><span class="op">)</span> <span class="co"># TRUE</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">norb_test</span>, <span class="va">norb_test2</span><span class="op">)</span> <span class="co"># also TRUE</span></span></span>
+<span class="r-in"><span><span class="co"># Load just the 24,300 training pairs to reduce peak memory use</span></span></span>
+<span class="r-in"><span><span class="va">norb</span> <span class="op">&lt;-</span> <span class="fu">download_norb_small</span><span class="op">(</span>split <span class="op">=</span> <span class="st">"training"</span>, as <span class="op">=</span> <span class="st">"list"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># PCA on 1000 examples</span></span></span>
 <span class="r-in"><span><span class="va">sample_rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">norb</span><span class="op">$</span><span class="va">data</span><span class="op">)</span>, <span class="fl">1000</span><span class="op">)</span></span></span>
