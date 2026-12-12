@@ -7,7 +7,7 @@
 #'
 #' The Small NORB dataset contains images of 50 toys. The toys are divided into
 #' five categories (animal, human, airplane, truck, car) with ten examples per
-#' category. Each object was then images under 6 different lighting conditions,
+#' category. Each object was then imaged under 6 different lighting conditions,
 #' 9 elevations and 18 different azimuths, so there are 972 images per toy. The
 #' process was then repeated with a different camera, so there are actually
 #' 1,944 images per toy. This dataset stores each pair of images for a
@@ -20,10 +20,10 @@
 #' @format A data frame with 18,439 variables:
 #'
 #' * `c0px1`, `c0px2`, `c0px3` ... `c0px9216`: Integer
-#'   pixel value, from 0 (white) to 255 (black) for the first image in the
+#'   pixel intensity from 0 to 255 for the first image in the
 #'   pair
 #' * `c1px1`, `c1px2`, `c1px3` ... `c1px9216`: Integer
-#'   pixel value, from 0 (white) to 255 (black) for the second image in the
+#'   pixel intensity from 0 to 255 for the second image in the
 #'   pair
 #' * `Instance`: The index of the toy in a particular category,
 #'   represented by a factor in the range 0-9. The training set consists of
@@ -33,16 +33,17 @@
 #'   from the horizontal, in increments of 5 degrees.
 #' * `Azimuth`: The azimuth, represented by a factor in the range
 #'   0, 2, 4 .. 34. Multiply by ten to get the value in degrees.
-#' * `Lighting`: The lighting condition, represened by a factor in
+#' * `Lighting`: The lighting condition, represented by a factor in
 #'   the range 0-5.
 #' * `Label`: The toy category, represented by a factor in the
 #'   range 0-4.
-#' * `Split`: Whether the toy in is in the `training` or
+#' * `Split`: Whether the toy is in the `training` or
 #'   `testing` set, represented by a factor
 #' * `Description`: The name of the toy category associated with
 #'   `Label`, represented by a factor.
 #'
-#' The pixel features are organized row-wise from the top left of each image.
+#' Pixels are stored row-wise from the top left of each image.
+#' [show_norb_object()] displays low intensities as dark and high ones as light.
 #' The `Label` levels correspond to:
 #' * `0`: Four-legged animal
 #' * `1`: Human figure
@@ -68,10 +69,11 @@
 #'   and testing sets, or `"training"` or `"testing"` for one split.
 #' @param as Return format. Use `"data.frame"` for the original data frame
 #'   shape, or `"list"` for the canonical image result described in
-#'   [download_mnist()]. For `split =
-#'   "all"`, the integer pixel matrix uses about 3.34 GiB; the wide data-frame
-#'   result needs additional memory. Use `"list"` if that result is
-#'   sufficient.
+#'   [download_mnist()]. Each split needs about 1.67 GiB for the integer
+#'   pixel matrix. The combined matrix needs 3.34 GiB, plus space for a
+#'   split and temporary buffers during loading. In local tests with R 4.6
+#'   on macOS, peak memory was about 2.5 GiB for training alone and 6.1 GiB
+#'   for both splits with `as = "list"`. Allow extra space for a data frame.
 #' @param timeout Minimum download timeout in seconds. The default is 30
 #'   minutes; a larger existing global R timeout is preserved.
 #' @return If `as = "data.frame"`, a data frame containing the Small NORB
@@ -80,20 +82,8 @@
 #' @export
 #' @examples
 #' \dontrun{
-#' # download the data set as a canonical list
-#' norb <- download_norb_small(verbose = TRUE, as = "list")
-#'
-#' # first 24,300 instances are the training set
-#' norb_train <- head(norb$data, 24300)
-#' # the remaining 24,300 are the test set
-#' norb_test <- tail(norb$data, 24300)
-#'
-#' # Or equivalently
-#' norb_train2 <- norb$data[norb$meta$split == "training", ]
-#' norb_test2 <- norb$data[norb$meta$split == "testing", ]
-#'
-#' identical(norb_train, norb_train2) # TRUE
-#' identical(norb_test, norb_test2) # also TRUE
+#' # Load just the 24,300 training pairs to reduce peak memory use
+#' norb <- download_norb_small(split = "training", as = "list")
 #'
 #' # PCA on 1000 examples
 #' sample_rows <- sample(nrow(norb$data), 1000)
@@ -159,7 +149,7 @@ download_norb_small <- function(
 #'   increments of 5 degrees.
 #' @param azimuth The azimuth, an even integer from 0, 2, 4, ... to 34.
 #'   Multiply by ten to get the value in degrees.
-#' @param lighting The lighting condition, represened by an integer in
+#' @param lighting The lighting condition, represented by an integer in
 #'   the range 0-5.
 #' @examples
 #' \dontrun{
@@ -221,14 +211,7 @@ show_norb_object <- function(
   graphics::title(main = title, sub = sub)
 }
 
-read_norb_data <- function(
-  base_url = "https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/",
-  split = "training",
-  verbose = TRUE,
-  as = c("data.frame", "list"),
-  expected_count = 24300L
-) {
-  as <- image_result_as(as)
+norb_files <- function(split) {
   ids <- switch(
     split,
     training = "46789",
@@ -238,18 +221,37 @@ read_norb_data <- function(
 
   file_base <- paste0("smallnorb-5x", ids, "x9x18x6x2x96x96-", split)
 
+  c(
+    images = paste0(file_base, "-dat.mat.gz"),
+    categories = paste0(file_base, "-cat.mat.gz"),
+    metadata = paste0(file_base, "-info.mat.gz")
+  )
+}
+
+read_norb_data <- function(
+  base_url = "https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/",
+  split = "training",
+  verbose = TRUE,
+  as = c("data.frame", "list"),
+  expected_count = 24300L
+) {
+  as <- image_result_as(as)
+  files <- norb_files(split)
   images <- read_norb_images(
-    file = paste0(file_base, "-dat.mat.gz"),
+    file = files[["images"]],
+    expected_count = expected_count,
     base_url = base_url,
     verbose = verbose
   )
   cats <- read_norb_categories(
-    file = paste0(file_base, "-cat.mat.gz"),
+    file = files[["categories"]],
+    expected_count = expected_count,
     base_url = base_url,
     verbose = verbose
   )
   info <- read_norb_info(
-    file = paste0(file_base, "-info.mat.gz"),
+    file = files[["metadata"]],
+    expected_count = expected_count,
     base_url = base_url,
     verbose = verbose
   )
@@ -432,7 +434,9 @@ format_norb_result <- function(
     expected_count = expected_count
   )
   data <- images
-  colnames(data) <- norb_pixel_names(ncol(images))
+  if (is.null(colnames(data))) {
+    colnames(data) <- norb_pixel_names(ncol(images))
+  }
   legacy_meta <- format_norb_meta(
     info,
     cats,
@@ -506,9 +510,13 @@ read_norb_all_data <- function(base_url, verbose, as, expected_count = 24300L) {
   )
   n_training <- nrow(training$data)
   n_features <- ncol(training$data)
-  data <- matrix(0L, nrow = 2L * n_training, ncol = n_features)
+  data <- matrix(
+    0L,
+    nrow = 2L * n_training,
+    ncol = n_features,
+    dimnames = list(NULL, colnames(training$data))
+  )
   data[seq_len(n_training), ] <- training$data
-  colnames(data) <- colnames(training$data)
   meta <- training$meta
   image_dim <- training$image_dim
   channel_order <- training$channel_order
@@ -557,8 +565,9 @@ read_norb_all_data <- function(base_url, verbose, as, expected_count = 24300L) {
 
 read_norb_images <- function(
   base_url = "https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/",
-  file = "smallnorb-5x46789x9x18x6x2x96x96-training-dat.mat.gz",
-  verbose = TRUE
+  file = norb_files("training")[["images"]],
+  verbose = TRUE,
+  expected_count = NULL
 ) {
   f <- open_binary_file(base_url = base_url, filename = file, verbose)
   on.exit(close(f), add = TRUE)
@@ -570,35 +579,41 @@ read_norb_images <- function(
     asset = asset,
     dimension_names = c("n_images", "n_cameras", "n_rows", "n_cols")
   )
-  validate_norb_image_dimensions(dimensions, asset)
-  value_count <- binary_safe_product(dimensions, asset)
-  values <- read_binary_exact(
-    f,
-    what = "integer",
-    n = value_count,
-    size = 1L,
-    signed = FALSE,
-    endian = "little",
-    asset = asset,
-    component = "image payload",
-    header = dimensions
-  )
-  assert_binary_eof(f, asset, header = dimensions)
+  value_count <- validate_norb_image_dimensions(dimensions, asset)
+  check_binary_shape(dimensions, c(n_images = expected_count), asset)
 
-  matrix(
-    values,
-    nrow = dimensions[["n_images"]],
-    ncol = dimensions[["n_cameras"]] *
-      dimensions[["n_rows"]] *
-      dimensions[["n_cols"]],
-    byrow = TRUE
+  n <- dimensions[["n_images"]]
+  pixels <- value_count %/% n
+  images <- matrix(
+    0L,
+    n,
+    pixels,
+    dimnames = list(NULL, norb_pixel_names(pixels))
   )
+  # Each 512-pair block holds 9 MiB of bytes before conversion to integers.
+  block_size <- 512L
+  for (first in seq.int(1L, n, by = block_size)) {
+    rows <- first:min(first + block_size - 1L, n)
+    bytes <- read_binary_exact(
+      f,
+      what = "raw",
+      n = length(rows) * pixels,
+      size = 1L,
+      asset = asset,
+      component = "image payload",
+      header = dimensions
+    )
+    images[rows, ] <- matrix(as.integer(bytes), ncol = pixels, byrow = TRUE)
+  }
+  assert_binary_eof(f, asset, header = dimensions)
+  images
 }
 
 read_norb_categories <- function(
   base_url = "https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/",
-  file = "smallnorb-5x46789x9x18x6x2x96x96-training-cat.mat.gz",
-  verbose = TRUE
+  file = norb_files("training")[["categories"]],
+  verbose = TRUE,
+  expected_count = NULL
 ) {
   f <- open_binary_file(base_url = base_url, filename = file, verbose)
   on.exit(close(f), add = TRUE)
@@ -611,6 +626,7 @@ read_norb_categories <- function(
     dimension_names = c("n_images", "n_category_columns", "n_category_planes")
   )
   validate_norb_category_dimensions(dimensions, asset)
+  check_binary_shape(dimensions, c(n_images = expected_count), asset)
   count <- binary_safe_product(dimensions[["n_images"]], asset, dimensions)
   categories <- read_binary_exact(
     f,
@@ -649,8 +665,9 @@ validate_norb_category_dimensions <- function(dimensions, asset) {
 
 read_norb_info <- function(
   base_url = "https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/",
-  file = "smallnorb-5x46789x9x18x6x2x96x96-training-info.mat.gz",
-  verbose = TRUE
+  file = norb_files("training")[["metadata"]],
+  verbose = TRUE,
+  expected_count = NULL
 ) {
   f <- open_binary_file(base_url = base_url, filename = file, verbose)
   on.exit(close(f), add = TRUE)
@@ -675,6 +692,7 @@ read_norb_info <- function(
     )
   }
   validate_norb_metadata_dimensions(dimensions, asset)
+  check_binary_shape(dimensions, c(n_images = expected_count), asset)
 
   value_count <- binary_safe_product(
     dimensions[c("n_images", "n_features")],

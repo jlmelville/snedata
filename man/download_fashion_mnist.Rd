@@ -7,7 +7,8 @@
 A data frame with 786 variables:
 \itemize{
 \item \code{px1}, \code{px2}, \code{px3} ... \code{px784}: Integer pixel
-value, from 0 (white) to 255 (black).
+intensity from 0 to 255. The default palette in \code{\link[=show_mnist_digit]{show_mnist_digit()}}
+displays low values as dark and high values as light.
 \item \code{Label}: The fashion item represented by the image, in the range
 0-9.
 \item \code{Description}: The name of the fashion item associated with the
@@ -46,7 +47,8 @@ download_fashion_mnist(
   base_url = fashion_mnist_url,
   verbose = FALSE,
   as = c("data.frame", "list"),
-  timeout = 1800
+  timeout = 1800,
+  split = c("all", "training", "testing")
 )
 }
 \arguments{
@@ -61,6 +63,11 @@ shape, or \code{"list"} for the canonical image result described in
 
 \item{timeout}{Minimum download timeout in seconds. The default is 30
 minutes; a larger existing global R timeout is preserved.}
+
+\item{split}{Download both splits in training-then-testing order (\code{"all"}),
+or just the image and label files for \code{"training"} or \code{"testing"}.
+In list results, \code{meta$id} counts rows from 1 within the returned
+dataset, including when only the testing split is requested.}
 }
 \value{
 A data frame containing Fashion-MNIST, or a canonical image result
@@ -70,7 +77,7 @@ with \code{label} and \code{description} factors in \code{meta}.
 Download Fashion-MNIST database of images of fashion products.
 }
 \details{
-Downloads the image and label files for the training and test datasets and
+Downloads the image and label files for the requested splits and
 converts them to a data frame or canonical image result. The dataset is
 intended to be a drop-in replacement for the MNIST digits dataset but with
 more relevance for

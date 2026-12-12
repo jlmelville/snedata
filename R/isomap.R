@@ -85,8 +85,7 @@ download_isomap_swiss_roll <- function(
 #'   dataset.
 #'
 #' @param url URL of the Matlab data file. If omitted, uses the uncompressed
-#'   mirror by default. If `compression` is supplied without `url`, uses the
-#'   archived Stanford file instead.
+#'   mirror unless you request the archive with `compression = "compress"`.
 #' @param verbose If `TRUE`, then download progress will be logged as a
 #'   message.
 #' @param timeout Minimum download timeout in seconds. The default is 30
@@ -94,9 +93,14 @@ download_isomap_swiss_roll <- function(
 #' @param compression Compression used by `url`: `"compress"` for Unix
 #'   `compress` files, or `"none"` for uncompressed Matlab files. When omitted,
 #'   uses `"none"` with the default mirror and `"compress"` with a supplied
-#'   `url`. Supplying `"none"` without a `url` selects the compressed archived
-#'   file and will fail; provide the URL of an uncompressed file instead.
-#' @return Data frame containing the Isomap face-pose dataset.
+#'   `url`.
+#' @param as Return the original `"data.frame"` or a canonical image `"list"`.
+#'   For list output, a custom MAT file must include a one-row `lights`
+#'   matrix with one value per face.
+#' @return By default, a data frame with pixels and poses. With `as = "list"`,
+#'   the [canonical image result][image-results] contains only pixels in
+#'   `data`. Each row of `meta` gives the image index `id` (starting at 1),
+#'   `pose1`, `pose2` and the original `lighting` value.
 #' @note Requires the
 #' [R.matlab](https://cran.r-project.org/package=R.matlab)
 #' package to be installed. When `compression = "compress"`, an external
@@ -119,16 +123,17 @@ download_isomap_faces <- function(
   url = isomap_faces_url,
   verbose = FALSE,
   timeout = 1800,
-  compression = c("compress", "none")
+  compression = c("compress", "none"),
+  as = c("data.frame", "list")
 ) {
-  if (missing(url)) {
-    if (missing(compression)) {
-      compression <- "none"
-    } else {
-      url <- isomap_faces_archive_url
-    }
+  as <- image_result_as(as)
+  if (missing(url) && missing(compression)) {
+    compression <- "none"
   }
   compression <- match.arg(compression)
+  if (missing(url) && compression == "compress") {
+    url <- isomap_faces_archive_url
+  }
   mat <- read_isomap_mat_url(
     url = url,
     fileext = if (compression == "compress") ".mat.Z" else ".mat",
@@ -136,16 +141,16 @@ download_isomap_faces <- function(
     verbose = verbose,
     timeout = timeout
   )
-  format_isomap_faces(mat)
+  format_isomap_faces(mat, as = as, url = url)
 }
 
 #' Visualize Isomap face.
 #'
 #' Display an image from the Isomap face-pose dataset.
 #'
-#' @param df Data frame containing Isomap faces, as returned by
+#' @param df A data frame or canonical list returned by
 #'   [download_isomap_faces()].
-#' @param n Row index of the image to display.
+#' @param n A single integer row index, starting at 1.
 #' @param col List of colors to use in the display.
 #' @param ... Other arguments passed onto the [graphics::image()]
 #'   function.
@@ -156,16 +161,8 @@ show_isomap_face <- function(
   col = grDevices::gray(1:255 / 255),
   ...
 ) {
-  if (
-    !is.numeric(n) ||
-      length(n) != 1 ||
-      !is.finite(n) ||
-      n < 1 ||
-      n > nrow(df) ||
-      n != floor(n)
-  ) {
-    stop("n must be an integer between 1 and ", nrow(df), call. = FALSE)
-  }
+  df <- image_result_data(df)
+  validate_image_index(n, nrow(df))
   if (ncol(df) < 64 * 64) {
     stop("df must contain at least 4096 pixel columns", call. = FALSE)
   }
@@ -192,7 +189,7 @@ read_isomap_mat_url <- function(
   stop_if_not_installed("R.matlab")
 
   downloaded_path <- tempfile(fileext = fileext)
-  on.exit(cleanup_owned_paths(downloaded_path, verbose = verbose), add = TRUE)
+  on.exit(cleanup_owned_path(downloaded_path, verbose = verbose), add = TRUE)
   download_asset(url, downloaded_path, verbose = verbose, timeout = timeout)
 
   read_path <- downloaded_path
@@ -202,7 +199,7 @@ read_isomap_mat_url <- function(
       verbose = verbose
     )
     on.exit(
-      cleanup_owned_paths(decompressed_path, verbose = verbose),
+      cleanup_owned_path(decompressed_path, verbose = verbose),
       add = TRUE
     )
     read_path <- decompressed_path
@@ -308,7 +305,11 @@ format_isomap_swiss_roll <- function(mat) {
   )
 }
 
-format_isomap_faces <- function(mat) {
+format_isomap_faces <- function(
+  mat,
+  as = "data.frame",
+  url = isomap_faces_url
+) {
   images <- isomap_mat_component(mat, "images", n_rows = 64 * 64)
   poses <- isomap_mat_component(mat, "poses", n_rows = 2)
 
@@ -319,13 +320,33 @@ format_isomap_faces <- function(mat) {
     )
   }
 
-  pixels <- as.data.frame(t(images))
-  names(pixels) <- paste0("px", seq_len(ncol(pixels)))
-
+  pixels <- t(images)
+  colnames(pixels) <- paste0("px", seq_len(ncol(pixels)))
   poses <- as.data.frame(t(poses))
-  names(poses) <- paste0("pose", seq_len(ncol(poses)))
+  names(poses) <- c("pose1", "pose2")
+  if (as == "data.frame") {
+    return(data.frame(pixels, poses, row.names = NULL))
+  }
 
-  data.frame(pixels, poses, row.names = NULL)
+  lights <- isomap_mat_component(mat, "lights", n_rows = 1)
+  if (ncol(lights) != nrow(pixels)) {
+    stop(
+      "MAT file components 'images' and 'lights' have different column counts",
+      call. = FALSE
+    )
+  }
+  new_image_result(
+    data = pixels,
+    meta = data.frame(
+      id = seq_len(nrow(pixels)),
+      poses,
+      lighting = as.vector(lights),
+      row.names = NULL
+    ),
+    image_dim = c(height = 64L, width = 64L),
+    channel_order = "gray",
+    source = list(dataset = "Isomap Faces", url = url)
+  )
 }
 
 isomap_mat_component <- function(mat, name, n_rows = NULL) {
@@ -335,6 +356,14 @@ isomap_mat_component <- function(mat, name, n_rows = NULL) {
   x <- mat[[name]]
   if (!is.matrix(x)) {
     stop("MAT file component '", name, "' must be a matrix", call. = FALSE)
+  }
+  if (!is.numeric(x) || ncol(x) == 0L || any(!is.finite(x))) {
+    stop(
+      "MAT file component '",
+      name,
+      "' must have at least one column of finite numeric values",
+      call. = FALSE
+    )
   }
   if (!is.null(n_rows) && nrow(x) != n_rows) {
     stop(

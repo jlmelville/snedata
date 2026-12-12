@@ -128,7 +128,7 @@ synthetic_hierarchical_data <- function(
   }
 
   result <- data.frame(
-    x,
+    coordinate_frame(x),
     macro_label = factor(macro_labels, levels = macro_levels),
     meso_label = factor(meso_labels, levels = meso_levels),
     micro_label = factor(micro_labels, levels = micro_levels),

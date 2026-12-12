@@ -266,3 +266,15 @@ test_that("newsgroups cleanup preserves caller-owned directories after errors", 
   expect_true(file.exists(sentinel))
   expect_equal(list.files(tmpdir), basename(sentinel))
 })
+
+test_that("the published Newsgroups digest is checked before extraction", {
+  skip_if_not("sha256sum" %in% getNamespaceExports("tools"))
+  local_mocked_bindings(
+    download_asset = function(url, destfile, ...) {
+      writeLines("corrupt", destfile)
+    },
+    extract_tar_safely = function(...) stop("unexpected extraction"),
+    .package = "snedata"
+  )
+  expect_error(download_twenty_newsgroups(), "SHA-256")
+})

@@ -316,7 +316,7 @@ test_that("curve2d returns the documented sampled x range", {
   expect_hex_colors(df$color)
 })
 
-test_that("taspheres labels small spheres and the enclosing sphere", {
+test_that("taspheres labels the small spheres and the large sphere", {
   set.seed(42)
   df <- taspheres(n_samples = 2, d = 3, n_spheres = 4, r = 2)
   big_sphere_radius <- sqrt(rowSums(as.matrix(df[7:26, 1:4])^2))
@@ -483,4 +483,52 @@ test_that("two_clusters_data accepts one or two positive dimensions", {
   expect_equal(dim(df), c(4L, 4L))
   expect_equal(names(df), c("X1", "X2", "X3", "color"))
   expect_equal(df$X3[1:2], c(0, 0))
+})
+
+test_that("mixed clusters share the first axis and pad missing coordinates", {
+  for (dims in list(c(1, 3), c(3, 1), c(1, 1))) {
+    set.seed(42)
+    expected <- matrix(0, 6, max(dims))
+    expected[1:3, seq_len(dims[1])] <- rnorm(3 * dims[1])
+    expected[4:6, seq_len(dims[2])] <- rnorm(3 * dims[2])
+    expected[4:6, 1] <- expected[4:6, 1] + 10
+    set.seed(42)
+    out <- two_clusters_data(3, dims)
+    expect_named(out, c(paste0("X", seq_len(max(dims))), "color"))
+    expect_identical(unname(as.matrix(out[seq_len(max(dims))])), expected)
+  }
+})
+
+test_that("single coordinates have consistent names", {
+  for (df in list(
+    gaussian_data(3, 1),
+    long_gaussian_data(3, 1),
+    ball(3, ndim = 1),
+    cube_data(3, 1),
+    simplex_data(1),
+    ortho_curve(1),
+    random_walk(3, 1),
+    random_jump(3, 1),
+    synthetic_hierarchical_data(1, 1, colors = "none")
+  )) {
+    expect_identical(names(df)[1], "X1")
+  }
+  expect_named(ball(3), c("x", "y", "z", "color"))
+})
+
+test_that("colors are scalar or one per point and checked before sampling", {
+  for (generate in list(
+    function(n, color) gaussian_data(n, 2, color = color),
+    function(n, color) long_gaussian_data(n, 2, color = color),
+    function(n, color) cube_data(n, 2, color = color),
+    function(n, color) simplex_data(n, color = color)
+  )) {
+    expect_identical(generate(2, 1:2)$color, 1:2)
+    expect_identical(generate(2, 3)$color, c(3, 3))
+    seed <- .Random.seed
+    expect_error(generate(2, 1:4), "color")
+    expect_error(generate(4, 1:2), "color")
+    expect_identical(.Random.seed, seed)
+  }
+  expect_named(gaussian_data(2, 1), "X1")
 })

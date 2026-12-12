@@ -171,7 +171,7 @@ test_that("Isomap faces uses the mirror and preserves explicit argument behavior
   expect_identical(
     observed[[4]],
     list(
-      url = archive_url,
+      url = mirror_url,
       fileext = ".mat",
       compression = "none",
       verbose = FALSE,
@@ -299,4 +299,55 @@ test_that("Isomap faces rejects unsupported compression before downloading", {
     download_isomap_faces(compression = "gzip"),
     "'arg' should be one of"
   )
+})
+
+test_that("Isomap components need observations with finite numeric values", {
+  for (bad in list(matrix(0, 4096, 0), matrix("1", 4096), matrix(NaN, 4096))) {
+    expect_error(
+      format_isomap_faces(list(images = bad)),
+      "images.*finite numeric"
+    )
+  }
+  expect_error(
+    format_isomap_faces(list(images = matrix(0, 4096), poses = matrix(Inf, 2))),
+    "poses.*finite numeric"
+  )
+  expect_error(
+    format_isomap_swiss_roll(list(
+      X.data = matrix(0, 3),
+      Y.data = matrix(NA_real_, 2)
+    )),
+    "Y.data.*finite numeric"
+  )
+})
+
+test_that("Isomap list results separate lighting and pose from pixels", {
+  mat <- list(
+    images = matrix(seq_len(8192), nrow = 4096),
+    poses = matrix(1:4, nrow = 2),
+    lights = matrix(c(-0.1, 0.4), nrow = 1)
+  )
+  local_mocked_bindings(
+    read_isomap_mat_url = function(...) mat,
+    .package = "snedata"
+  )
+  x <- download_isomap_faces("local.mat", compression = "none", as = "list")
+  expect_identical(x$data, as.matrix(download_isomap_faces()[1:4096]))
+  expect_identical(
+    x$meta,
+    data.frame(
+      id = 1:2,
+      pose1 = c(1L, 3L),
+      pose2 = c(2L, 4L),
+      lighting = c(-0.1, 0.4)
+    )
+  )
+  expect_identical(x$source$url, "local.mat")
+  expect_identical(x$image_dim, c(height = 64L, width = 64L))
+  expect_identical(x$channel_order, "gray")
+  mat$lights <- matrix(0)
+  expect_error(download_isomap_faces(as = "list"), "different column counts")
+  mat$lights <- NULL
+  expect_error(download_isomap_faces(as = "list"), "component 'lights'")
+  expect_identical(ncol(download_isomap_faces()), 4098L)
 })

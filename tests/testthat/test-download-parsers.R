@@ -13,7 +13,7 @@ test_that("image downloader defaults use expected public sources", {
   )
   expect_identical(
     snedata:::newsgroups_url,
-    "http://qwone.com/~jason/20Newsgroups/20news-bydate.tar.gz"
+    "https://ndownloader.figshare.com/files/5975967"
   )
 })
 
@@ -372,7 +372,7 @@ test_that("MNIST downloader can return the original data frame or a canonical li
   )
 
   with_mocked_bindings(
-    validate_mnist_dataset = function(...) invisible(NULL),
+    mnist_spec = tiny_mnist_spec,
     {
       df <- download_mnist(base_url = file_base_url(tmpdir))
       mat <- download_mnist(base_url = file_base_url(tmpdir), as = "list")
@@ -413,8 +413,7 @@ test_that("MNIST dataset validation enforces named split contracts", {
   expected_image_dim <- c(height = 2L, width = 2L)
 
   expect_silent(snedata:::validate_mnist_dataset(
-    train,
-    test,
+    list(training = train, testing = test),
     dataset = "Fixture-MNIST",
     expected_counts = expected_counts,
     expected_image_dim = expected_image_dim
@@ -424,8 +423,7 @@ test_that("MNIST dataset validation enforces named split contracts", {
   bad_dimensions$image_dim <- c(height = 1L, width = 4L)
   expect_error(
     snedata:::validate_mnist_dataset(
-      bad_dimensions,
-      test,
+      list(training = bad_dimensions, testing = test),
       dataset = "Fixture-MNIST",
       expected_counts = expected_counts,
       expected_image_dim = expected_image_dim
@@ -435,8 +433,7 @@ test_that("MNIST dataset validation enforces named split contracts", {
 
   expect_error(
     snedata:::validate_mnist_dataset(
-      train,
-      test,
+      list(training = train, testing = test),
       dataset = "Fixture-MNIST",
       expected_counts = c(training = 3L, testing = 2L),
       expected_image_dim = expected_image_dim
@@ -447,8 +444,7 @@ test_that("MNIST dataset validation enforces named split contracts", {
   bad_labels <- make_split("training", labels = c(0L, 12L))
   expect_error(
     snedata:::validate_mnist_dataset(
-      bad_labels,
-      test,
+      list(training = bad_labels, testing = test),
       dataset = "Fixture-MNIST",
       expected_counts = expected_counts,
       expected_image_dim = expected_image_dim
@@ -476,8 +472,7 @@ test_that("MNIST-family public downloaders request canonical specifications", {
   with_mocked_bindings(
     parse_files = parse_fixture,
     validate_mnist_dataset = function(
-      train,
-      test,
+      splits,
       dataset,
       expected_counts,
       ...
@@ -533,7 +528,7 @@ test_that("Fashion-MNIST descriptions are mapped by digit label value", {
   )
 
   with_mocked_bindings(
-    validate_mnist_dataset = function(...) invisible(NULL),
+    mnist_spec = tiny_mnist_spec,
     fashion <- download_fashion_mnist(base_url = file_base_url(tmpdir)),
     .package = "snedata"
   )
@@ -675,7 +670,7 @@ test_that("QMNIST downloader can return a canonical list", {
   )
 
   with_mocked_bindings(
-    validate_mnist_dataset = function(...) invisible(NULL),
+    mnist_spec = tiny_mnist_spec,
     mat <- download_qmnist(base_url = file_base_url(tmpdir), as = "list"),
     .package = "snedata"
   )
@@ -1010,9 +1005,12 @@ test_that("NORB parsers read small local gzip fixtures through base_url", {
   )
 
   expect_equal(dim(images), c(2L, 18432L))
-  expect_equal(images[1, 1:4], 1:4)
-  expect_equal(images[2, 1:4], 73:76)
-  expect_equal(images, t(matrix(image_values, nrow = 18432L, ncol = 2L)))
+  expect_equal(unname(images[1, 1:4]), 1:4)
+  expect_equal(unname(images[2, 1:4]), 73:76)
+  expect_equal(
+    unname(images),
+    t(matrix(image_values, nrow = 18432L, ncol = 2L))
+  )
   expect_equal(categories, c(0L, 2L))
   expect_equal(dim(info), c(4L, 2L))
   expect_equal(info[, 1], 1:4)
@@ -1229,9 +1227,11 @@ test_that("NORB validates image, category, and metadata counts before formatting
   write_gz_norb_info(file.path(tmpdir, paste0(base, "-info.mat.gz")))
 
   expect_error(
-    download_norb_small(
+    snedata:::read_norb_data(
       base_url = file_base_url(tmpdir),
       split = "training",
+      expected_count = NULL,
+      verbose = FALSE,
       as = "list"
     ),
     "NORB training asset count mismatch: image count 2, info count 2, category count 3"
@@ -1386,7 +1386,7 @@ test_that("NORB downloader assembles requested splits from local fixtures", {
       split = "training",
       as = "list"
     ),
-    "Small NORB training field 'row_count'.*allowed 24300; observed 2"
+    "NORB image asset.*expected n_images=24300.*observed n_images=2"
   )
 
   training <- snedata:::read_norb_data(
@@ -1470,4 +1470,134 @@ test_that("20 Newsgroups downloader extracts a local tarball and removes it", {
     "2"
   )))
   expect_length(list.files(outdir, pattern = "\\.tar\\.gz$"), 0)
+})
+
+test_that("MNIST checks known counts and dimensions before reading pixels", {
+  root <- tempfile()
+  dir.create(root)
+  url <- file_base_url(root)
+  path <- file.path(root, "train-images-idx3-ubyte.gz")
+  write_gz_mnist_header(path, c(2051, 1, 28, 28))
+  expect_error(download_mnist(url), "expected n_images=60000.*n_images=1")
+  write_gz_mnist_header(path, c(2051, NA_integer_, 28, 28))
+  expect_error(download_mnist(url), "expected n_images=60000.*n_images=NA")
+  write_gz_mnist_header(path, c(2051, 60000, 28, 1))
+  expect_error(download_mnist(url), "expected .*n_cols=28.*n_cols=1")
+})
+
+test_that("MNIST and QMNIST reject wrong label counts before the payload", {
+  root <- tempfile()
+  dir.create(root)
+  url <- file_base_url(root)
+  local_mocked_bindings(
+    parse_image_file = function(...) matrix(1L),
+    .package = "snedata"
+  )
+  write_gz_mnist_header(
+    file.path(root, "train-labels-idx1-ubyte.gz"),
+    c(2049, 1)
+  )
+  write_gz_mnist_header(
+    file.path(root, "qmnist-train-labels-idx2-int.gz"),
+    c(3074, 1, 8)
+  )
+  expect_error(download_mnist(url), "expected n_labels=60000.*n_labels=1")
+  expect_error(download_qmnist(url), "expected n_rows=60000.*n_rows=1")
+})
+
+test_that("NORB checks all three header counts before reading payloads", {
+  root <- tempfile()
+  dir.create(root)
+  url <- file_base_url(root)
+  path <- function(kind) {
+    file.path(
+      root,
+      paste0("smallnorb-5x46789x9x18x6x2x96x96-training-", kind, ".mat.gz")
+    )
+  }
+  write_gz_norb_images(path("dat"), values = integer())
+  expect_error(
+    download_norb_small(base_url = url, split = "training"),
+    "expected n_images=24300.*n_images=2"
+  )
+  read_pair <- function() {
+    snedata:::read_norb_data(url, verbose = FALSE, expected_count = 2L)
+  }
+  write_gz_norb_images(path("dat"))
+  write_gz_norb_categories(path("cat"), n_images = 1L, labels = integer())
+  expect_error(read_pair(), "category asset.*expected n_images=2.*n_images=1")
+  write_gz_norb_categories(path("cat"))
+  write_gz_norb_info(path("info"), n_images = 1L, values = integer())
+  expect_error(read_pair(), "metadata asset.*expected n_images=2.*n_images=1")
+})
+
+test_that("MNIST-family downloaders fetch only the requested pair and restart IDs", {
+  local_mocked_bindings(mnist_spec = tiny_mnist_spec, .package = "snedata")
+  for (split in c("training", "testing")) {
+    root <- tempfile()
+    dir.create(root)
+    url <- file_base_url(root)
+    prefix <- if (split == "training") "train" else "t10k"
+    qprefix <- if (split == "training") "qmnist-train" else "qmnist-test"
+    write_gz_mnist_images(file.path(
+      root,
+      paste0(prefix, "-images-idx3-ubyte.gz")
+    ))
+    write_gz_mnist_labels(
+      file.path(root, paste0(prefix, "-labels-idx1-ubyte.gz")),
+      labels = c(9L, 0L)
+    )
+    write_gz_mnist_images(file.path(
+      root,
+      paste0(qprefix, "-images-idx3-ubyte.gz")
+    ))
+    write_gz_qmnist_labels(file.path(
+      root,
+      paste0(qprefix, "-labels-idx2-int.gz")
+    ))
+
+    for (download in list(
+      download_mnist,
+      download_fashion_mnist,
+      download_kuzushiji_mnist,
+      download_qmnist
+    )) {
+      x <- download(url, as = "list", split = split)
+      expect_identical(x$meta$id, 1:2)
+      expect_identical(as.character(x$meta$split), rep(split, 2))
+      expect_identical(unname(x$data), matrix(1:8, nrow = 2, byrow = TRUE))
+      df <- download(url, split = split)
+      expect_identical(df$Label, x$meta$label)
+      if (x$source$dataset == "Fashion-MNIST") {
+        expect_identical(
+          as.character(df$Description),
+          c("Ankle boot", "T-shirt/top")
+        )
+      }
+      if (x$source$dataset == "QMNIST") {
+        expect_identical(x$meta$nist_global_digit_index, c(1001L, 1002L))
+      }
+      expect_error(download(url, split = "invalid"), "arg")
+    }
+  }
+})
+
+test_that("NORB reads a short final block and preserves stereo pixel order", {
+  root <- tempfile()
+  dir.create(root)
+  path <- file.path(root, "blocks.mat.gz")
+  n <- 513L
+  pixels <- 18432L
+  values <- raw(n * pixels)
+  offsets <- (c(1L, 512L, 513L) - 1L) * pixels
+  values[offsets + 1L] <- as.raw(c(1, 2, 3))
+  values[offsets + 9217L] <- as.raw(c(55, 128, 255))
+  values[n * pixels] <- as.raw(7)
+  write_gz_norb_images(path, dimensions = c(n, 2, 96, 96), values = values)
+  x <- read_norb_images(file_base_url(root), basename(path), verbose = FALSE)
+  expect_type(x, "integer")
+  expect_identical(dim(x), c(n, pixels))
+  expect_identical(x[c(1, 512, 513), "c0px1"], 1:3)
+  expect_identical(x[c(1, 512, 513), "c1px1"], c(55L, 128L, 255L))
+  expect_identical(unname(x[513, "c1px9216"]), 7L)
 })

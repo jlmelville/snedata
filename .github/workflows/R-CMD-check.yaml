@@ -43,6 +43,10 @@ jobs:
           r-version: ${{ matrix.config.r }}
           use-public-rspm: true
 
+      - name: Validate source URL manifest offline
+        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
+        run: Rscript --vanilla .github/scripts/validate-source-url-manifest.R
+
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         # This suggested package is unavailable from the configured
         # repositories. The optional-dependencies job reports that limitation

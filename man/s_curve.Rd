@@ -4,17 +4,28 @@
 \alias{s_curve}
 \title{S-curve data set.}
 \usage{
-s_curve(n_samples = 100, noise = 0)
+s_curve(n_samples = 100, noise = 0, as = c("data.frame", "list"))
 }
 \arguments{
 \item{n_samples}{The number of points to create.}
 
 \item{noise}{Add random noise normally-distributed with mean 0 and standard
 deviation \code{noise}.}
+
+\item{as}{Return a \code{"data.frame"} (default) or a \code{"list"} with the
+underlying coordinates for evaluating an embedding.}
 }
 \value{
-Data frame with \code{x}, \code{y}, \code{z} columns containing the
-coordinates of the points and \code{color} the RGB color.
+By default, a data frame with \code{x}, \code{y}, \code{z} and \code{color} columns.
+With \code{as = "list"}, each component has one row per sample.
+\itemize{
+\item \code{data} is the observed three-column coordinate matrix.
+\item \code{intrinsic} is the unrolled two-column matrix of signed arc length
+\code{t} from the middle of the S and height \code{y}, both before adding noise.
+\item \code{meta} is a data frame with the sampling parameters \code{t} and \code{y},
+plus \code{color}.
+\item \code{noiseless} is the three-column coordinate matrix before adding noise.
+}
 }
 \description{
 Simulation data randomly sampled from an S-shaped curve. Translated from the
@@ -24,7 +35,7 @@ function \code{sklearn.datasets.make_s_curve}.
 \details{
 Creates a series of points sampled from an S-shaped curve in 3D, with
 optional normally-distributed noise. The S shape is oriented such that you
-should be able to see it if you plot the X and Z columns.
+should be able to see it if you plot \code{x} against \code{z}.
 
 Points are colored based on their distance along the curve.
 }

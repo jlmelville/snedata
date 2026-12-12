@@ -182,6 +182,8 @@ test_that("complete miniature COIL specifications reach result formatting", {
 
     expect_identical(canonical$image_dim, case$image_dim)
     expect_identical(canonical$meta$id, "1_0")
+    expect_identical(canonical$source$url, case$spec$url)
+    expect_match(canonical$source$url, "[.]zip$")
     expect_identical(ncol(legacy), as.integer(prod(case$spec$dim) + 1L))
     expect_identical(rownames(legacy), "1_0")
   }
@@ -293,13 +295,10 @@ test_that("download_coil cleans an explicit destination file after reader errors
   make_png_zip(zipfile)
   destfile <- tempfile()
 
+  spec <- coil20_spec()
+  spec$url <- file_url(zipfile)
   expect_error(
-    download_coil(
-      url = file_url(zipfile),
-      file = destfile,
-      cleanup = TRUE,
-      spec = coil20_spec()
-    ),
+    download_coil(spec, file = destfile, cleanup = TRUE),
     "exactly 1440 images"
   )
   expect_false(file.exists(paste0(destfile, ".zip")))

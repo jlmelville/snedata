@@ -13,7 +13,7 @@ simplex_data(n, noise = 0.5, color = "#003399")
 locations. A normal distribution with the specified standard deviation is
 applied to the non-zero coordinate.}
 
-\item{color}{Color to apply to each point.}
+\item{color}{A single color or a vector of \code{n} colors.}
 }
 \value{
 Data frame with coordinates in the \code{X1}, \code{X2} ...

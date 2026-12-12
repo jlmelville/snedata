@@ -11,7 +11,7 @@ cube_data(n, dim, color = "#003399")
 
 \item{dim}{Dimension of the cube.}
 
-\item{color}{Color to apply to each point.}
+\item{color}{A single color or a vector of \code{n} colors.}
 }
 \value{
 Data frame with coordinates in the \code{X1}, \code{X2} ...
@@ -21,7 +21,7 @@ Data frame with coordinates in the \code{X1}, \code{X2} ...
 Random points sampled from a cube, from "How to Use t-SNE Effectively".
 }
 \details{
-Create a dataset of the of points randomly sampled from a unit cube
+Create a dataset of points randomly sampled from a unit cube
 of the specified dimension.
 }
 \examples{

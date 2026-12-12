@@ -212,6 +212,19 @@ validate_image_result_compatibility <- function(train, test) {
   invisible(NULL)
 }
 
+validate_image_index <- function(n, size) {
+  if (
+    !is.numeric(n) ||
+      length(n) != 1 ||
+      !is.finite(n) ||
+      n < 1 ||
+      n > size ||
+      n != floor(n)
+  ) {
+    stop("n must be an integer between 1 and ", size, call. = FALSE)
+  }
+}
+
 image_result_data <- function(x) {
   if (is.list(x) && !is.null(x$data) && !is.null(x$meta)) {
     return(x$data)

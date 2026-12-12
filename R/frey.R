@@ -51,13 +51,11 @@ frey_faces <- function() {
 #' Display an image from the Frey faces dataset.
 #'
 #' @param df Data frame containing the Frey faces.
-#' @param n Frame index of the image to display.
+#' @param n A single integer frame index, starting at 1.
 #' @param col List of colors to use in the display.
 #' @export
 show_frey_face <- function(df, n, col = grDevices::gray(1 / 12:1)) {
-  if (n < 1 || n > nrow(df)) {
-    stop("n must be value between 1 and ", nrow(df))
-  }
+  validate_image_index(n, nrow(df))
   im <- matrix(t(df[n, 560:1]), ncol = 28, nrow = 20)
   graphics::image(
     seq_len(nrow(im)),

@@ -38,9 +38,9 @@ grid_data <- function(n = 10) {
 #' @param n Number of points.
 #' @param dim Dimension of the gaussian.
 #' @param sd Standard deviation.
-#' @param color Color to assign to the data points.
-#' @return Data frame with coordinates in the `X1`, `X2` ...
-#'  `Xdim` columns, and color in the `color` column.
+#' @param color A single color, a vector of `n` colors, or `NULL` (the default).
+#' @return A data frame with coordinate columns `X1` through `Xdim`.
+#'   Supplying colors adds a `color` column.
 #' @examples
 #' df <- gaussian_data(n = 50, dim = 2)
 #' @family distill functions
@@ -50,7 +50,10 @@ gaussian_data <- function(n, dim, sd = 1, color = NULL) {
   n <- positive_integer_scalar(n, "n")
   dim <- positive_integer_scalar(dim, "dim")
   sd <- nonnegative_finite_scalar(sd, "sd")
-  df <- data.frame(matrix(stats::rnorm(n * dim, sd = sd), ncol = dim))
+  if (!is.null(color)) {
+    validate_point_colors(color, n)
+  }
+  df <- coordinate_frame(matrix(stats::rnorm(n * dim, sd = sd), ncol = dim))
   if (!is.null(color)) {
     df$color <- color
   }
@@ -67,9 +70,9 @@ gaussian_data <- function(n, dim, sd = 1, color = NULL) {
 #'
 #' @param n Number of points.
 #' @param dim Dimension of the gaussian.
-#' @param color Color to assign to the data points.
-#' @return Data frame with coordinates in the `X1`, `X2` ...
-#'  `Xdim` columns, and color in the `color` column.
+#' @param color A single color, a vector of `n` colors, or `NULL` (the default).
+#' @return A data frame with coordinate columns `X1` through `Xdim`.
+#'   Supplying colors adds a `color` column.
 #' @examples
 #' df <- long_gaussian_data(n = 50, dim = 2)
 #' @family distill functions
@@ -330,7 +333,7 @@ subset_clusters_data <- function(n, dim = 2, big_sdev = 50) {
 #' @param noise Degree by which to perturb the points from their original
 #'  locations. A normal distribution with the specified standard deviation is
 #'  applied to the non-zero coordinate.
-#' @param color Color to apply to each point.
+#' @param color A single color or a vector of `n` colors.
 #' @return Data frame with coordinates in the `X1`, `X2` ...
 #'  `Xn` columns, and color in the `color` column.
 #' @examples
@@ -341,21 +344,24 @@ subset_clusters_data <- function(n, dim = 2, big_sdev = 50) {
 simplex_data <- function(n, noise = 0.5, color = "#003399") {
   n <- positive_integer_scalar(n, "n")
   noise <- nonnegative_finite_scalar(noise, "noise")
+  validate_point_colors(color, n)
   m <- diag(n)
   diag(m) <- 1 + noise * stats::rnorm(n)
-  data.frame(m, color = color, stringsAsFactors = FALSE)
+  df <- coordinate_frame(m)
+  df$color <- color
+  df
 }
 
 #' Cube Data
 #'
 #' Random points sampled from a cube, from "How to Use t-SNE Effectively".
 #'
-#' Create a dataset of the of points randomly sampled from a unit cube
+#' Create a dataset of points randomly sampled from a unit cube
 #' of the specified dimension.
 #'
 #' @param n Number of points to sample.
 #' @param dim Dimension of the cube.
-#' @param color Color to apply to each point.
+#' @param color A single color or a vector of `n` colors.
 #' @return Data frame with coordinates in the `X1`, `X2` ...
 #'  `Xdim` columns, and color in the `color` column.
 #' @examples
@@ -366,11 +372,10 @@ simplex_data <- function(n, noise = 0.5, color = "#003399") {
 cube_data <- function(n, dim, color = "#003399") {
   n <- positive_integer_scalar(n, "n")
   dim <- positive_integer_scalar(dim, "dim")
-  data.frame(
-    matrix(stats::runif(n * dim), nrow = n),
-    color = color,
-    stringsAsFactors = FALSE
-  )
+  validate_point_colors(color, n)
+  df <- coordinate_frame(matrix(stats::runif(n * dim), nrow = n))
+  df$color <- color
+  df
 }
 
 # Helper function for unlink_data and link_data
@@ -554,7 +559,7 @@ ortho_curve <- function(n) {
   m <- matrix(0, nrow = n, ncol = n)
   m[lower.tri(m)] <- 1
 
-  df <- data.frame(m)
+  df <- coordinate_frame(m)
   df$color <- linear_color_map(1.5 * pi * (seq_len(n) - 1L) / n)
   df
 }
@@ -588,7 +593,7 @@ random_walk <- function(n, dim) {
     m[i, ] <- current
   }
 
-  df <- data.frame(m)
+  df <- coordinate_frame(m)
   df$color <- linear_color_map(1.5 * pi * (seq_len(n) - 1L) / n)
   df
 }
@@ -622,7 +627,7 @@ random_jump <- function(n, dim) {
     m[i, ] <- current + stats::rnorm(dim) * sqrt(dim)
   }
 
-  df <- data.frame(m)
+  df <- coordinate_frame(m)
   df$color <- linear_color_map(1.5 * pi * (seq_len(n) - 1L) / n)
   df
 }

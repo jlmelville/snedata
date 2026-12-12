@@ -145,81 +145,40 @@ make_row <- function(dataset, asset, url) {
   )
 }
 
-mnist_asset_rows <- function(dataset, base_url) {
-  files <- c(
-    "train images" = "train-images-idx3-ubyte.gz",
-    "train labels" = "train-labels-idx1-ubyte.gz",
-    "test images" = "t10k-images-idx3-ubyte.gz",
-    "test labels" = "t10k-labels-idx1-ubyte.gz"
+mnist_asset_rows <- function(env, dataset, downloader) {
+  spec <- env$mnist_spec(dataset)
+  base_url <- default_arg(env, downloader, "base_url")
+  make_row(
+    dataset,
+    c("train images", "train labels", "test images", "test labels"),
+    paste0(base_url, c(rbind(spec$images, spec$labels)))
   )
-  rows <- lapply(
-    names(files),
-    function(asset) make_row(dataset, asset, paste0(base_url, files[[asset]]))
-  )
-  do.call(rbind, rows)
 }
 
-qmnist_asset_rows <- function(base_url) {
-  files <- c(
-    "train images" = "qmnist-train-images-idx3-ubyte.gz",
-    "train labels" = "qmnist-train-labels-idx2-int.gz",
-    "test images" = "qmnist-test-images-idx3-ubyte.gz",
-    "test labels" = "qmnist-test-labels-idx2-int.gz"
+norb_asset_rows <- function(env, split) {
+  files <- env$norb_files(split)
+  make_row(
+    "Small NORB",
+    paste(split, names(files)),
+    paste0(default_arg(env, "download_norb_small", "base_url"), files)
   )
-  rows <- lapply(
-    names(files),
-    function(asset) make_row("QMNIST", asset, paste0(base_url, files[[asset]]))
-  )
-  do.call(rbind, rows)
-}
-
-norb_asset_rows <- function(base_url) {
-  split_ids <- c(training = "46789", testing = "01235")
-  suffixes <- c(
-    images = "-dat.mat.gz",
-    categories = "-cat.mat.gz",
-    metadata = "-info.mat.gz"
-  )
-
-  rows <- list()
-  for (split in names(split_ids)) {
-    file_base <- paste0(
-      "smallnorb-5x",
-      split_ids[[split]],
-      "x9x18x6x2x96x96-",
-      split
-    )
-    for (asset_type in names(suffixes)) {
-      rows[[length(rows) + 1L]] <- make_row(
-        "Small NORB",
-        paste(split, asset_type),
-        paste0(base_url, file_base, suffixes[[asset_type]])
-      )
-    }
-  }
-  do.call(rbind, rows)
 }
 
 expected_source_urls <- function(env) {
   rows <- list(
-    mnist_asset_rows("MNIST", default_arg(env, "download_mnist", "base_url")),
-    mnist_asset_rows(
-      "Fashion-MNIST",
-      default_arg(env, "download_fashion_mnist", "base_url")
-    ),
-    mnist_asset_rows(
-      "Kuzushiji-MNIST",
-      default_arg(env, "download_kuzushiji_mnist", "base_url")
-    ),
-    qmnist_asset_rows(default_arg(env, "download_qmnist", "base_url")),
+    mnist_asset_rows(env, "MNIST", "download_mnist"),
+    mnist_asset_rows(env, "Fashion-MNIST", "download_fashion_mnist"),
+    mnist_asset_rows(env, "Kuzushiji-MNIST", "download_kuzushiji_mnist"),
+    mnist_asset_rows(env, "QMNIST", "download_qmnist"),
     make_row(
       "CIFAR-10",
       "archive",
       default_arg(env, "download_cifar10", "url")
     ),
-    norb_asset_rows(default_arg(env, "download_norb_small", "base_url")),
-    make_row("COIL-20", "archive", env$coil_url("coil-20", "coil-20-proc.zip")),
-    make_row("COIL-100", "archive", env$coil_url("coil-100", "coil-100.zip")),
+    norb_asset_rows(env, "training"),
+    norb_asset_rows(env, "testing"),
+    make_row("COIL-20", "archive", env$coil20_spec()$url),
+    make_row("COIL-100", "archive", env$coil100_spec()$url),
     make_row("20 Newsgroups", "archive", env$newsgroups_url),
     make_row(
       "Isomap",
@@ -231,22 +190,8 @@ expected_source_urls <- function(env) {
       "faces",
       default_arg(env, "download_isomap_faces", "url")
     ),
-    make_row(
-      "Mammoth",
-      "10k",
-      env$gh_raw(
-        repo = "PAIR-code/understanding-umap",
-        filename = "raw_data/mammoth_3d.json"
-      )
-    ),
-    make_row(
-      "Mammoth",
-      "50k",
-      env$gh_raw(
-        repo = "PAIR-code/understanding-umap",
-        filename = "raw_data/mammoth_3d_50k.json"
-      )
-    )
+    make_row("Mammoth", "10k", env$mammoth_url("10k")),
+    make_row("Mammoth", "50k", env$mammoth_url("50k"))
   )
   expected <- do.call(rbind, rows)
   rownames(expected) <- NULL

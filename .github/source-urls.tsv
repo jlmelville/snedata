@@ -24,7 +24,7 @@ Small NORB	testing categories	https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/sm
 Small NORB	testing metadata	https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/smallnorb-5x01235x9x18x6x2x96x96-testing-info.mat.gz
 COIL-20	archive	https://cave.cs.columbia.edu/old/databases/SLAM_coil-20_coil-100/coil-20/coil-20-proc.zip
 COIL-100	archive	https://cave.cs.columbia.edu/old/databases/SLAM_coil-20_coil-100/coil-100/coil-100.zip
-20 Newsgroups	archive	http://qwone.com/~jason/20Newsgroups/20news-bydate.tar.gz
+20 Newsgroups	archive	https://ndownloader.figshare.com/files/5975967
 Isomap	swiss roll	https://web.archive.org/web/20151031205619id_/http://web.mit.edu/cocosci/isomap/swiss_roll_data.mat
 Isomap	faces	https://raw.githubusercontent.com/Mashimo/datascience/85cd93b9159edb906bf025eadd8aa1b648277ebc/datasets/face_data.mat
 Mammoth	10k	https://raw.githubusercontent.com/PAIR-code/understanding-umap/master/raw_data/mammoth_3d.json

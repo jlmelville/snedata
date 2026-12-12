@@ -110,8 +110,8 @@ download_cifar10 <- function(
       stop("Cannot create work directory: ", workdir, call. = FALSE)
     }
     destfile <- file.path(workdir, basename(url))
-    owned_paths <- workdir
   } else {
+    destfile <- path.expand(destfile)
     if (!endsWith(destfile, "tar.gz")) {
       destfile <- paste0(destfile, ".tar.gz")
     }
@@ -121,14 +121,15 @@ download_cifar10 <- function(
     if (!dir.create(workdir)) {
       stop("Cannot create work directory: ", workdir, call. = FALSE)
     }
-    owned_paths <- workdir
   }
   if (cleanup) {
-    on.exit(cleanup_owned_paths(owned_paths, verbose = verbose), add = TRUE)
+    on.exit(cleanup_owned_path(workdir, verbose, recursive = TRUE), add = TRUE)
   }
 
   create_archive_file(destfile)
-  owned_paths <- c(owned_paths, destfile)
+  if (cleanup) {
+    on.exit(cleanup_owned_path(destfile, verbose), add = TRUE, after = FALSE)
+  }
 
   exdir <- file.path(workdir, "extracted")
   dir.create(exdir)
@@ -317,7 +318,7 @@ validate_cifar_dataset <- function(images, labels, split) {
 #' Display a CIFAR-10 image.
 #'
 #' @param df A legacy CIFAR-10 data frame or canonical image result.
-#' @param n Row index of the image to display.
+#' @param n A single integer row index, starting at 1.
 #' @param interpolate If `TRUE`, use linear interpolation to smooth the
 #'   image. This can help when trying to confirm that you really are looking at
 #'   a tiny image of a frog.
@@ -331,6 +332,7 @@ validate_cifar_dataset <- function(images, labels, split) {
 #' @export
 show_cifar <- function(df, n, interpolate = FALSE) {
   data <- image_result_data(df)
+  validate_image_index(n, nrow(data))
   show_cifarv(as.numeric(data[n, 1:3072]), interpolate = interpolate)
 }
 

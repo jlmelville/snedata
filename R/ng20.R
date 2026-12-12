@@ -2,7 +2,9 @@
 #'
 #' Downloads the 20 Newsgroups dataset, which contains approximately 20,000
 #' newsgroup documents from 20 different newsgroups. The distribution is
-#' approximately balanced.
+#' approximately balanced. The by-date archive comes from the Figshare
+#' mirror used by scikit-learn. On R 4.5 and later the downloader verifies
+#' the archive's SHA-256 checksum before extraction.
 #'
 #' To do any analysis on this text, you will want to use tools from packages
 #' such as [tm](https://cran.r-project.org/package=tm) and
@@ -107,7 +109,7 @@ download_twenty_newsgroups <- function(
   temp_info <- setup_temp_directory(tmpdir)
   tmpdir <- temp_info$tmpdir
   if (cleanup && temp_info$created_tmpdir) {
-    on.exit(cleanup_owned_paths(tmpdir, verbose = verbose), add = TRUE)
+    on.exit(cleanup_owned_path(tmpdir, verbose, recursive = TRUE), add = TRUE)
   }
   workdir <- tempfile("20news-", tmpdir = tmpdir)
   if (!dir.create(workdir)) {
@@ -115,7 +117,7 @@ download_twenty_newsgroups <- function(
   }
 
   if (cleanup) {
-    on.exit(cleanup_owned_paths(workdir, verbose = verbose), add = TRUE)
+    on.exit(cleanup_owned_path(workdir, verbose, recursive = TRUE), add = TRUE)
   }
 
   download_twenty_newsgroups_data(
@@ -129,7 +131,18 @@ download_twenty_newsgroups <- function(
   result
 }
 
-newsgroups_url <- "http://qwone.com/~jason/20Newsgroups/20news-bydate.tar.gz"
+newsgroups_url <- "https://ndownloader.figshare.com/files/5975967"
+
+# Digest published in scikit-learn's sklearn/datasets/_twenty_newsgroups.py.
+verify_newsgroups_archive <- function(path) {
+  if ("sha256sum" %in% getNamespaceExports("tools")) {
+    sha256sum <- getExportedValue("tools", "sha256sum")
+    expected <- "8f1b2514ca22a5ade8fbb9cfa5727df95fa587f4c87b786e15c759fa66d95610"
+    if (!identical(unname(sha256sum(path)), expected)) {
+      stop("20 Newsgroups archive failed SHA-256 verification", call. = FALSE)
+    }
+  }
+}
 
 newsgroup_levels <- c(
   "alt.atheism",
@@ -170,10 +183,13 @@ download_twenty_newsgroups_data <- function(
 
   tarfile <- tempfile("20news-bydate-", fileext = ".tar.gz", tmpdir = tmpdir)
   if (cleanup) {
-    on.exit(cleanup_owned_paths(tarfile, verbose = verbose), add = TRUE)
+    on.exit(cleanup_owned_path(tarfile, verbose = verbose), add = TRUE)
   }
 
   download_asset(url, tarfile, verbose = verbose, timeout = timeout)
+  if (identical(url, newsgroups_url)) {
+    verify_newsgroups_archive(tarfile)
+  }
   extract_tar_safely(
     tarfile,
     tmpdir,
@@ -358,6 +374,8 @@ setup_temp_directory <- function(tmpdir) {
 
   if (is.null(tmpdir)) {
     tmpdir <- tempfile()
+  } else {
+    tmpdir <- path.expand(tmpdir)
   }
   if (!dir.exists(tmpdir)) {
     if (!dir.create(tmpdir, recursive = TRUE)) {

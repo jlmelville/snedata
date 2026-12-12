@@ -9,7 +9,7 @@ show_mnist_digit(df, n, col = grDevices::gray(1:255/255), ...)
 \arguments{
 \item{df}{A legacy MNIST-family data frame or canonical image result.}
 
-\item{n}{Row index of the digit to display.}
+\item{n}{A single integer row index, starting at 1.}
 
 \item{col}{List of colors to use in the display.}
 

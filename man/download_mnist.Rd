@@ -7,7 +7,8 @@
 A data frame with 785 variables:
 \itemize{
 \item \code{px1}, \code{px2}, \code{px3} ... \code{px784}: Integer pixel
-value, from 0 (white) to 255 (black).
+intensity from 0 to 255. The default palette in \code{\link[=show_mnist_digit]{show_mnist_digit()}}
+displays low values as dark and high values as light.
 \item \code{Label}: The digit represented by the image, in the range 0-9.
 }
 
@@ -29,7 +30,8 @@ download_mnist(
   base_url = mnist_url,
   verbose = FALSE,
   as = c("data.frame", "list"),
-  timeout = 1800
+  timeout = 1800,
+  split = c("all", "training", "testing")
 )
 }
 \arguments{
@@ -43,6 +45,11 @@ shape, or \code{"list"} for the canonical image result.}
 
 \item{timeout}{Minimum download timeout in seconds. The default is 30
 minutes; a larger existing global R timeout is preserved.}
+
+\item{split}{Download both splits in training-then-testing order (\code{"all"}),
+or just the image and label files for \code{"training"} or \code{"testing"}.
+In list results, \code{meta$id} counts rows from 1 within the returned
+dataset, including when only the testing split is requested.}
 }
 \value{
 If \code{as = "data.frame"}, a data frame containing the MNIST
@@ -53,7 +60,7 @@ matrix in \code{data} and factor digit labels in \code{meta$label}.
 Download MNIST database of handwritten digits.
 }
 \details{
-Downloads the image and label files for the training and test datasets from
+Downloads the image and label files for the requested splits from
 the \url{https://github.com/fgnt/mnist} mirror of the original MNIST files
 and converts them to a data frame or canonical list result.
 }

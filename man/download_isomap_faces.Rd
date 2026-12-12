@@ -17,13 +17,13 @@ download_isomap_faces(
   url = isomap_faces_url,
   verbose = FALSE,
   timeout = 1800,
-  compression = c("compress", "none")
+  compression = c("compress", "none"),
+  as = c("data.frame", "list")
 )
 }
 \arguments{
 \item{url}{URL of the Matlab data file. If omitted, uses the uncompressed
-mirror by default. If \code{compression} is supplied without \code{url}, uses the
-archived Stanford file instead.}
+mirror unless you request the archive with \code{compression = "compress"}.}
 
 \item{verbose}{If \code{TRUE}, then download progress will be logged as a
 message.}
@@ -34,11 +34,17 @@ minutes; a larger existing global R timeout is preserved.}
 \item{compression}{Compression used by \code{url}: \code{"compress"} for Unix
 \code{compress} files, or \code{"none"} for uncompressed Matlab files. When omitted,
 uses \code{"none"} with the default mirror and \code{"compress"} with a supplied
-\code{url}. Supplying \code{"none"} without a \code{url} selects the compressed archived
-file and will fail; provide the URL of an uncompressed file instead.}
+\code{url}.}
+
+\item{as}{Return the original \code{"data.frame"} or a canonical image \code{"list"}.
+For list output, a custom MAT file must include a one-row \code{lights}
+matrix with one value per face.}
 }
 \value{
-Data frame containing the Isomap face-pose dataset.
+By default, a data frame with pixels and poses. With \code{as = "list"},
+the \link[=image-results]{canonical image result} contains only pixels in
+\code{data}. Each row of \code{meta} gives the image index \code{id} (starting at 1),
+\code{pose1}, \code{pose2} and the original \code{lighting} value.
 }
 \description{
 Download the original Isomap face-pose dataset.

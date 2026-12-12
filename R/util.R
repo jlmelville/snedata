@@ -51,6 +51,20 @@ positive_finite_scalar <- function(x, name) {
   x
 }
 
+# data.frame() otherwise derives a one-column matrix name from its expression.
+coordinate_frame <- function(x) {
+  colnames(x) <- paste0("X", seq_len(ncol(x)))
+  as.data.frame(x)
+}
+
+validate_point_colors <- function(color, n) {
+  if (
+    !is.atomic(color) || !is.null(dim(color)) || !length(color) %in% c(1L, n)
+  ) {
+    stop("color must be a single color or a vector of length n", call. = FALSE)
+  }
+}
+
 # Map a vector x to a new linear scale in the range (from, to)
 linear_map <- function(x, from = 0, to = 1) {
   if (!is.numeric(x)) {
@@ -84,13 +98,10 @@ linear_map <- function(x, from = 0, to = 1) {
 # Linearly maps a numeric vector x onto a color scale ranging from
 # hsl(0, s, l) to hsl(300, s, l) (basically a rainbow color scale).
 linear_color_map <- function(x, h = 300, s = 50, l = 50) {
-  vapply(
-    linear_map(x, from = 0, to = 1),
-    function(e) {
-      hsl_to_rgb(h = floor(h * e), s = s, l = l)
-    },
-    ""
-  )
+  hue <- floor(h * linear_map(x))
+  key <- unique(hue)
+  palette <- vapply(key, function(i) hsl_to_rgb(i, s, l), "")
+  stats::setNames(palette[match(hue, key)], names(hue))
 }
 
 # Helper function needed by hsl_to_rgb, from the CSS spec
@@ -222,14 +233,12 @@ create_archive_file <- function(path) {
   invisible(path)
 }
 
-cleanup_owned_paths <- function(paths, verbose = FALSE) {
-  for (path in unique(paths)) {
-    if (file.exists(path) || dir.exists(path)) {
-      if (verbose) {
-        message("Deleting ", path)
-      }
-      unlink(path, recursive = TRUE)
+cleanup_owned_path <- function(path, verbose = FALSE, recursive = FALSE) {
+  if (file.exists(path)) {
+    if (verbose) {
+      message("Deleting ", path)
     }
+    unlink(path, recursive = recursive, expand = FALSE)
   }
 }
 
@@ -532,6 +541,23 @@ validate_binary_dimensions <- function(dimensions, asset, header = dimensions) {
   }
 
   structure(as.integer(dimensions), names = names(dimensions))
+}
+
+check_binary_shape <- function(dimensions, expected, asset) {
+  if (is.null(expected)) {
+    return(invisible(NULL))
+  }
+  observed <- dimensions[names(expected)]
+  if (anyNA(observed) || any(observed != expected)) {
+    stop(
+      asset,
+      " has unexpected dimensions: expected ",
+      binary_header_context(expected),
+      ", observed ",
+      binary_header_context(observed),
+      call. = FALSE
+    )
+  }
 }
 
 binary_safe_product <- function(dimensions, asset, header = dimensions) {

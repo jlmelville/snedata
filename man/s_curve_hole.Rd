@@ -4,19 +4,21 @@
 \alias{s_curve_hole}
 \title{S-curve with a hole data set.}
 \usage{
-s_curve_hole(n_samples = 100, noise = 0)
+s_curve_hole(n_samples = 100, noise = 0, as = c("data.frame", "list"))
 }
 \arguments{
 \item{n_samples}{The number of points to create making up the S-shaped curve.
-Fewer than \code{n_samples} points will be returned because some are
-removed to make the hole.}
+The result may have fewer rows after removing points for the hole.}
 
 \item{noise}{Add random noise normally-distributed with mean 0 and standard
 deviation \code{noise}.}
+
+\item{as}{Return a \code{"data.frame"} (default) or a \code{"list"} with the
+underlying coordinates for evaluating an embedding.}
 }
 \value{
-Data frame with \code{x}, \code{y}, \code{z} columns containing the
-coordinates of the points and \code{color} the RGB color.
+The data frame or list described in \code{\link[=s_curve]{s_curve()}}, restricted
+to the retained points. Colors use the full sample's scale.
 }
 \description{
 Simulation data randomly sampled from an S-shaped curve with a hole.
@@ -24,8 +26,13 @@ Simulation data randomly sampled from an S-shaped curve with a hole.
 \details{
 Creates a series of points sampled from an S-shaped curve in 3D, with
 optional normally-distributed noise. The S shape is oriented such that you
-should be able to see it if you plot the X and Z columns. There is a circular
-hole in the middle of the curve, centered at Y = 1.
+should be able to see it if you plot \code{x} against \code{z}. Points whose observed
+squared distance from \verb{(0, 1, 0)} is at most 0.3 are removed after adding
+noise. The same rows are removed from every output component.
+
+The intrinsic coordinates unwrap the original surface. Straight lines
+across the hole underestimate geodesic distances when paths must go
+around the missing region.
 
 Points are colored based on their distance along the curve.
 

@@ -72,7 +72,7 @@ ball <- function(n = 1000, rad = 1, ndim = 3) {
     # supported a 3D ball
     dnames <- list(NULL, c("x", "y", "z"))
   } else {
-    dnames <- NULL
+    dnames <- list(NULL, paste0("X", seq_len(ndim)))
   }
   z <- matrix(stats::rnorm(ndim * n), nrow = n, dimnames = dnames)
   df <- data.frame((z * rad * u^(1 / ndim)) / sqrt(rowSums(z^2)))
@@ -153,17 +153,24 @@ helix <- function(n = 1000, rmajor = 2, rminor = 1, nwinds = 8) {
 #' sampled between 0 and 10. The ranges of `phi` and `z` can be modified, if
 #' desired.
 #'
-#' Points are colored based on the value of phi. If you unrolled the manifold
-#' into a flat sheet, you would see the color change linearly in the direction
-#' you unrolled it. Or just plot the x-y cross section (see the examples).
+#' Hue varies with the angle `phi`. Equal changes in angle cover more arc
+#' length towards the outside of the spiral.
 #'
 #' @param n Number of points to create.
 #' @param min_phi Minimum value of the range of `phi` to sample from.
 #' @param max_phi Maximum value of the range of `phi` to sample from.
-#' @param max_z Maximum value of the `z` range to sample from (minimum
-#'  values is always 0).
-#' @return Data frame with `x`, `y`, `z` columns containing the
-#'  coordinates of the points and `color` the RGB color.
+#' @param max_z Upper limit for `z`. The lower limit is zero.
+#' @param as Return a `"data.frame"` (default) or a `"list"` with the
+#'   underlying coordinates for evaluating an embedding.
+#' @return By default, a data frame with `x`, `y`, `z` and `color` columns.
+#'   With `as = "list"`, each component has one row per sample.
+#'   * `data` is the observed three-column coordinate matrix.
+#'   * `intrinsic` is the unrolled two-column matrix. Its coordinates are
+#'     arc length along the spiral measured from angle zero and height `z`.
+#'     Euclidean distances here give distances along the surface.
+#'   * `meta` is a data frame of sampling parameters `phi` (radians) and `z`,
+#'     plus `color`.
+#'   * `noiseless` equals `data` because the roll has no added noise.
 #' @references
 #' I first saw the equations in
 #'
@@ -198,8 +205,10 @@ swiss_roll <- function(
   n = 1000,
   min_phi = 1.5 * pi,
   max_phi = 4.5 * pi,
-  max_z = 10
+  max_z = 10,
+  as = c("data.frame", "list")
 ) {
+  as <- match.arg(as)
   n <- positive_integer_scalar(n, "n")
   min_phi <- positive_finite_scalar(min_phi, "min_phi")
   max_phi <- positive_finite_scalar(max_phi, "max_phi")
@@ -212,7 +221,18 @@ swiss_roll <- function(
   y <- phi * sin(phi)
   z <- stats::runif(n, max = max_z)
 
-  data.frame(x, y, z, color = linear_color_map(phi), stringsAsFactors = FALSE)
+  color <- linear_color_map(phi)
+  if (as == "data.frame") {
+    return(data.frame(x, y, z, color, stringsAsFactors = FALSE))
+  }
+  data <- cbind(x, y, z)
+  arc_length <- (phi * sqrt(1 + phi^2) + asinh(phi)) / 2
+  list(
+    data = data,
+    intrinsic = cbind(arc_length, z),
+    meta = data.frame(phi, z, color, stringsAsFactors = FALSE),
+    noiseless = data
+  )
 }
 
 
@@ -224,15 +244,22 @@ swiss_roll <- function(
 #'
 #' Creates a series of points sampled from an S-shaped curve in 3D, with
 #' optional normally-distributed noise. The S shape is oriented such that you
-#' should be able to see it if you plot the X and Z columns.
+#' should be able to see it if you plot `x` against `z`.
 #'
 #' Points are colored based on their distance along the curve.
 #'
 #' @param n_samples The number of points to create.
 #' @param noise Add random noise normally-distributed with mean 0 and standard
 #'   deviation `noise`.
-#' @return Data frame with `x`, `y`, `z` columns containing the
-#'  coordinates of the points and `color` the RGB color.
+#' @inheritParams swiss_roll
+#' @return By default, a data frame with `x`, `y`, `z` and `color` columns.
+#'   With `as = "list"`, each component has one row per sample.
+#'   * `data` is the observed three-column coordinate matrix.
+#'   * `intrinsic` is the unrolled two-column matrix of signed arc length
+#'     `t` from the middle of the S and height `y`, both before adding noise.
+#'   * `meta` is a data frame with the sampling parameters `t` and `y`,
+#'     plus `color`.
+#'   * `noiseless` is the three-column coordinate matrix before adding noise.
 #' @references
 #' Buitinck, L., Louppe, G., Blondel, M., Pedregosa, F., Mueller, A.,
 #' Grisel, O., ... & Varoquaux, G. (2013).
@@ -240,17 +267,30 @@ swiss_roll <- function(
 #' project.
 #' *arXiv preprint* *arXiv:1309.0238*.
 #' @export
-s_curve <- function(n_samples = 100, noise = 0.0) {
+s_curve <- function(
+  n_samples = 100,
+  noise = 0.0,
+  as = c("data.frame", "list")
+) {
+  as <- match.arg(as)
   n_samples <- positive_integer_scalar(n_samples, "n_samples")
   noise <- nonnegative_finite_scalar(noise, "noise")
   tt <- 3 * pi * stats::runif(n = n_samples, min = -0.5, max = 0.5)
   x <- sin(tt)
   y <- 2.0 * stats::runif(n = n_samples)
   z <- sign(tt) * (cos(tt) - 1)
-  X <- cbind(x, y, z)
-  X <- X + noise * stats::rnorm(n_samples * 3)
-
-  data.frame(X, color = linear_color_map(tt), stringsAsFactors = FALSE)
+  noiseless <- cbind(x, y, z)
+  data <- noiseless + noise * stats::rnorm(n_samples * 3)
+  color <- linear_color_map(tt)
+  if (as == "data.frame") {
+    return(data.frame(data, color, stringsAsFactors = FALSE))
+  }
+  list(
+    data = data,
+    intrinsic = cbind(t = tt, y),
+    meta = data.frame(t = tt, y, color, stringsAsFactors = FALSE),
+    noiseless = noiseless
+  )
 }
 
 #' S-curve with a hole data set.
@@ -259,8 +299,13 @@ s_curve <- function(n_samples = 100, noise = 0.0) {
 #'
 #' Creates a series of points sampled from an S-shaped curve in 3D, with
 #' optional normally-distributed noise. The S shape is oriented such that you
-#' should be able to see it if you plot the X and Z columns. There is a circular
-#' hole in the middle of the curve, centered at Y = 1.
+#' should be able to see it if you plot `x` against `z`. Points whose observed
+#' squared distance from `(0, 1, 0)` is at most 0.3 are removed after adding
+#' noise. The same rows are removed from every output component.
+#'
+#' The intrinsic coordinates unwrap the original surface. Straight lines
+#' across the hole underestimate geodesic distances when paths must go
+#' around the missing region.
 #'
 #' Points are colored based on their distance along the curve.
 #'
@@ -268,12 +313,12 @@ s_curve <- function(n_samples = 100, noise = 0.0) {
 #' behavior of the PaCMAP method of Wang and co-workers (2021).
 #'
 #' @param n_samples The number of points to create making up the S-shaped curve.
-#'   Fewer than `n_samples` points will be returned because some are
-#'   removed to make the hole.
+#'   The result may have fewer rows after removing points for the hole.
 #' @param noise Add random noise normally-distributed with mean 0 and standard
 #'   deviation `noise`.
-#' @return Data frame with `x`, `y`, `z` columns containing the
-#'   coordinates of the points and `color` the RGB color.
+#' @inheritParams s_curve
+#' @return The data frame or list described in [s_curve()], restricted
+#'   to the retained points. Colors use the full sample's scale.
 #' @references
 #' Wang, Y., Huang, H., Rudin, C., & Shaposhnik, Y. (2021).
 #' Understanding how dimension reduction tools work: an empirical approach to
@@ -281,15 +326,21 @@ s_curve <- function(n_samples = 100, noise = 0.0) {
 #' *J Mach. Learn. Res*, *22*, 1-73.
 #' @seealso the [PaCMAP homepage](https://github.com/YingfanWang/PaCMAP).
 #' @export
-s_curve_hole <- function(n_samples = 100, noise = 0.0) {
-  scurve <- s_curve(n_samples = n_samples, noise = noise)
-  X <- scurve[, 1:3]
-
-  anchor <- c(0, 1, 0)
-  indices <- rowSums((sweep(X, 2, anchor, `-`))^2) > 0.3
-  scurve <- scurve[indices, ]
-  rownames(scurve) <- NULL
-  scurve
+s_curve_hole <- function(
+  n_samples = 100,
+  noise = 0.0,
+  as = c("data.frame", "list")
+) {
+  as <- match.arg(as)
+  scurve <- s_curve(n_samples, noise, as = as)
+  xyz <- if (as == "list") scurve$data else scurve[, 1:3]
+  keep <- rowSums(sweep(xyz, 2, c(0, 1, 0), `-`)^2) > 0.3
+  retain <- function(x) {
+    x <- x[keep, , drop = FALSE]
+    rownames(x) <- NULL
+    x
+  }
+  if (as == "list") lapply(scurve, retain) else retain(scurve)
 }
 
 #' 2D Curve Dataset.
@@ -301,7 +352,7 @@ s_curve_hole <- function(n_samples = 100, noise = 0.0) {
 #' specifically the effect of initialization on what should be an "easy" dataset
 #' to embed.
 #'
-#' Points are colored based on their distance along the curve.
+#' Hue varies with the `x` coordinate, even where the curve is steep.
 #'
 #' @return Data frame with 1450 rows, and 3 columns: `x`, `y` columns
 #'   contain the coordinates of the points and `color` the RGB color.
@@ -337,8 +388,12 @@ dsphere <- function(n = 100, d = 2, r = 1) {
 
 #' High Dimensional Spheres Dataset
 #'
-#' Creates a dataframe consisting of samples from the d-spheres of radius
-#' `r` enclosed within a larger d-sphere of radius `5 * r`.
+#' Samples points on small d-spheres of radius `r` and on a larger d-sphere
+#' of radius `5 * r` centered at the origin. Each coordinate of a small
+#' sphere's center is drawn independently from a normal distribution with
+#' mean zero and standard deviation `10 / sqrt(d)`. These shifts are
+#' unbounded, so some or all small spheres may extend outside the large
+#' sphere, especially for small `r`.
 #'
 #' This dataset was used by Moor and co-workers in their "Topological
 #' Autoencoders" paper and this function is based on the Python code in the
@@ -397,7 +452,7 @@ taspheres <- function(n_samples = 500, d = 100, n_spheres = 11, r = 5) {
       simplify = FALSE
     )
 
-  # The larger encompassing sphere
+  # The larger sphere
   n_big_samples <- 10 * n_samples
   big_sphere <- dsphere(n = n_big_samples, d = d, r = r * 5)
 

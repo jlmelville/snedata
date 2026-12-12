@@ -7,10 +7,10 @@
 show_isomap_face(df, n, col = grDevices::gray(1:255/255), ...)
 }
 \arguments{
-\item{df}{Data frame containing Isomap faces, as returned by
+\item{df}{A data frame or canonical list returned by
 \code{\link[=download_isomap_faces]{download_isomap_faces()}}.}
 
-\item{n}{Row index of the image to display.}
+\item{n}{A single integer row index, starting at 1.}
 
 \item{col}{List of colors to use in the display.}
 

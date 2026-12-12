@@ -17,7 +17,8 @@ test_that("Isomap passes plotting controls and preserves pixel orientation", {
   expected[2L, 64L] <- 33
   expected[64L, 1L] <- 44
   expect_identical(observed$x, expected)
-  show_isomap_face(df, 1L)
+  show_isomap_face(list(data = as.matrix(df), meta = data.frame(id = 1)), 1L)
+  expect_identical(observed$x, expected)
   expect_identical(observed$args$axes, FALSE)
   expect_identical(observed$args$xlab, "")
 })
@@ -73,5 +74,18 @@ test_that("CIFAR preserves channel order and asymmetric pixel positions", {
   for (df in list(as.data.frame(pixels), canonical)) {
     show_cifar(df, 1L)
     expect_identical(observed, expected)
+  }
+})
+
+test_that("viewers require one integer index in range", {
+  for (show in list(
+    show_mnist_digit,
+    show_cifar,
+    show_frey_face,
+    show_isomap_face
+  )) {
+    for (n in list(0, -1, 1.6, 3, c(1, 2), NA_real_, Inf, "1")) {
+      expect_error(show(matrix(0, 2, 4096), n), "integer between 1 and 2")
+    }
   }
 })

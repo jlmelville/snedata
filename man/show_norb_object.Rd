@@ -27,7 +27,7 @@ increments of 5 degrees.}
 \item{azimuth}{The azimuth, an even integer from 0, 2, 4, ... to 34.
 Multiply by ten to get the value in degrees.}
 
-\item{lighting}{The lighting condition, represened by an integer in
+\item{lighting}{The lighting condition, represented by an integer in
 the range 0-5.}
 }
 \description{

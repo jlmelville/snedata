@@ -9,7 +9,7 @@ show_frey_face(df, n, col = grDevices::gray(1/12:1))
 \arguments{
 \item{df}{Data frame containing the Frey faces.}
 
-\item{n}{Frame index of the image to display.}
+\item{n}{A single integer frame index, starting at 1.}
 
 \item{col}{List of colors to use in the display.}
 }

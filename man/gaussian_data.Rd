@@ -13,11 +13,11 @@ gaussian_data(n, dim, sd = 1, color = NULL)
 
 \item{sd}{Standard deviation.}
 
-\item{color}{Color to assign to the data points.}
+\item{color}{A single color, a vector of \code{n} colors, or \code{NULL} (the default).}
 }
 \value{
-Data frame with coordinates in the \code{X1}, \code{X2} ...
-\code{Xdim} columns, and color in the \code{color} column.
+A data frame with coordinate columns \code{X1} through \code{Xdim}.
+Supplying colors adds a \code{color} column.
 }
 \description{
 Symmetric gaussian data from "How to Use t-SNE Effectively".

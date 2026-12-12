@@ -9,7 +9,7 @@ show_cifar(df, n, interpolate = FALSE)
 \arguments{
 \item{df}{A legacy CIFAR-10 data frame or canonical image result.}
 
-\item{n}{Row index of the image to display.}
+\item{n}{A single integer row index, starting at 1.}
 
 \item{interpolate}{If \code{TRUE}, use linear interpolation to smooth the
 image. This can help when trying to confirm that you really are looking at

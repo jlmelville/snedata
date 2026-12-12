@@ -6,7 +6,7 @@ fashion_mnist_url <-
 #'
 #' Download Fashion-MNIST database of images of fashion products.
 #'
-#' Downloads the image and label files for the training and test datasets and
+#' Downloads the image and label files for the requested splits and
 #' converts them to a data frame or canonical image result. The dataset is
 #' intended to be a drop-in replacement for the MNIST digits dataset but with
 #' more relevance for
@@ -15,7 +15,8 @@ fashion_mnist_url <-
 #' @format A data frame with 786 variables:
 #'
 #' * `px1`, `px2`, `px3` ... `px784`: Integer pixel
-#'   value, from 0 (white) to 255 (black).
+#'   intensity from 0 to 255. The default palette in [show_mnist_digit()]
+#'   displays low values as dark and high values as light.
 #' * `Label`: The fashion item represented by the image, in the range
 #'   0-9.
 #' * `Description`: The name of the fashion item associated with the
@@ -53,6 +54,7 @@ fashion_mnist_url <-
 #' @param as Return format. Use `"data.frame"` for the original data frame
 #'   shape, or `"list"` for the canonical image result described in
 #'   [download_mnist()].
+#' @inheritParams download_mnist
 #' @param timeout Minimum download timeout in seconds. The default is 30
 #'   minutes; a larger existing global R timeout is preserved.
 #' @return A data frame containing Fashion-MNIST, or a canonical image result
@@ -88,7 +90,8 @@ download_fashion_mnist <- function(
   base_url = fashion_mnist_url,
   verbose = FALSE,
   as = c("data.frame", "list"),
-  timeout = 1800
+  timeout = 1800,
+  split = c("all", "training", "testing")
 ) {
   as <- image_result_as(as)
   res <- download_mnist_dataset(
@@ -96,6 +99,7 @@ download_fashion_mnist <- function(
     verbose = verbose,
     as = "list",
     timeout = timeout,
+    split = split,
     dataset = "Fashion-MNIST"
   )
 

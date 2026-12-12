@@ -1,3 +1,12 @@
+mammoth_url <- function(size) {
+  filename <- switch(
+    size,
+    "10k" = "raw_data/mammoth_3d.json",
+    "50k" = "raw_data/mammoth_3d_50k.json"
+  )
+  gh_raw("PAIR-code/understanding-umap", filename)
+}
+
 #' Mammoth 10K
 #'
 #' Downloads the 10,000 point 'Mammoth' dataset, a 3D point cloud of a mammoth
@@ -41,12 +50,7 @@ download_mammoth10k <- function(timeout = 1800) {
   stop_if_not_installed("rjson")
   format_mammoth_coordinates(
     with_download_timeout(
-      rjson::fromJSON(
-        file = gh_raw(
-          repo = "PAIR-code/understanding-umap",
-          filename = "raw_data/mammoth_3d.json"
-        )
-      ),
+      rjson::fromJSON(file = mammoth_url("10k")),
       timeout = timeout
     ),
     source_order = c("X", "Z", "Y"),
@@ -97,12 +101,7 @@ download_mammoth50k <- function(timeout = 1800) {
   stop_if_not_installed("rjson")
   format_mammoth_coordinates(
     with_download_timeout(
-      rjson::fromJSON(
-        file = gh_raw(
-          repo = "PAIR-code/understanding-umap",
-          filename = "raw_data/mammoth_3d_50k.json"
-        )
-      ),
+      rjson::fromJSON(file = mammoth_url("50k")),
       timeout = timeout
     ),
     source_order = c("Y", "X", "Z"),

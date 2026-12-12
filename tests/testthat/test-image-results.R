@@ -175,7 +175,7 @@ test_that("image-result combination rejects incompatible splits", {
   train <- make_split("training")
   test <- make_split("testing")
 
-  expect_silent(combine_image_label_results(train, test, as = "list"))
+  expect_silent(combine_image_label_results(train, test))
 
   bad_columns <- test
   bad_columns$data <- matrix(1:2, nrow = 1)
@@ -226,7 +226,7 @@ test_that("MNIST-family wrappers expose canonical lists from local fixtures", {
   )
 
   with_mocked_bindings(
-    validate_mnist_dataset = function(...) invisible(NULL),
+    mnist_spec = tiny_mnist_spec,
     {
       fashion <- download_fashion_mnist(
         image_result_file_base_url(tmpdir),

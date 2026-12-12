@@ -5,7 +5,7 @@
 #' @note Originally based on a function by Brendan O'Connor, which can be found
 #' at <https://gist.github.com/brendano/39760>.
 #' @param df A legacy MNIST-family data frame or canonical image result.
-#' @param n Row index of the digit to display.
+#' @param n A single integer row index, starting at 1.
 #' @param col List of colors to use in the display.
 #' @param ... Other arguments passed onto the [graphics::image()]
 #' function.
@@ -18,6 +18,7 @@
 #' @export
 show_mnist_digit <- function(df, n, col = grDevices::gray(1:255 / 255), ...) {
   data <- image_result_data(df)
+  validate_image_index(n, nrow(data))
   graphics::image(
     matrix(as.numeric(data[n, 1:784]), nrow = 28)[, 28:1],
     col = col,
@@ -32,14 +33,15 @@ mnist_url <- "https://github.com/fgnt/mnist/raw/refs/heads/master/"
 #'
 #' Download MNIST database of handwritten digits.
 #'
-#' Downloads the image and label files for the training and test datasets from
+#' Downloads the image and label files for the requested splits from
 #' the <https://github.com/fgnt/mnist> mirror of the original MNIST files
 #' and converts them to a data frame or canonical list result.
 #'
 #' @format A data frame with 785 variables:
 #'
 #' * `px1`, `px2`, `px3` ... `px784`: Integer pixel
-#'   value, from 0 (white) to 255 (black).
+#'   intensity from 0 to 255. The default palette in [show_mnist_digit()]
+#'   displays low values as dark and high values as light.
 #' * `Label`: The digit represented by the image, in the range 0-9.
 #'
 #' Pixels are organized row-wise. The `Label` variable is stored as a
@@ -67,6 +69,10 @@ mnist_url <- "https://github.com/fgnt/mnist/raw/refs/heads/master/"
 #' `description`, `split`, `id`, `object`, and `pose`; dataset-specific fields
 #' are retained in `meta`. `split` is explicit, so train/test identity does not
 #' depend on row position. `source` records the dataset and acquisition URL.
+#' @param split Download both splits in training-then-testing order (`"all"`),
+#'   or just the image and label files for `"training"` or `"testing"`.
+#'   In list results, `meta$id` counts rows from 1 within the returned
+#'   dataset, including when only the testing split is requested.
 #' @param timeout Minimum download timeout in seconds. The default is 30
 #'   minutes; a larger existing global R timeout is preserved.
 #' @return If `as = "data.frame"`, a data frame containing the MNIST
@@ -99,14 +105,29 @@ download_mnist <- function(
   base_url = mnist_url,
   verbose = FALSE,
   as = c("data.frame", "list"),
-  timeout = 1800
+  timeout = 1800,
+  split = c("all", "training", "testing")
 ) {
   download_mnist_dataset(
     base_url = base_url,
     verbose = verbose,
     as = as,
     timeout = timeout,
+    split = split,
     dataset = "MNIST"
+  )
+}
+
+mnist_spec <- function(dataset) {
+  qmnist <- dataset == "QMNIST"
+  prefix <- if (qmnist) c("qmnist-train", "qmnist-test") else c("train", "t10k")
+  label_suffix <- if (qmnist) "-labels-idx2-int.gz" else "-labels-idx1-ubyte.gz"
+  list(
+    images = paste0(prefix, "-images-idx3-ubyte.gz"),
+    labels = paste0(prefix, label_suffix),
+    label_parser = if (qmnist) parse_extended_label_file else parse_label_file,
+    counts = c(training = 60000L, testing = if (qmnist) 60000L else 10000L),
+    image_dim = c(height = 28L, width = 28L)
   )
 }
 
@@ -115,48 +136,62 @@ download_mnist_dataset <- function(
   verbose,
   as,
   timeout,
-  dataset
+  dataset,
+  split
 ) {
-  with_download_timeout(
-    {
-      as <- image_result_as(as)
-      train <- parse_files(
-        "train-images-idx3-ubyte.gz",
-        "train-labels-idx1-ubyte.gz",
-        base_url = base_url,
-        verbose = verbose,
-        split = "training",
-        dataset = dataset
+  as <- image_result_as(as)
+  split <- match.arg(split, c("all", "training", "testing"))
+  spec <- mnist_spec(dataset)
+  read_split <- function(split) {
+    i <- match(split, names(spec$counts))
+    parse_files(
+      spec$images[i],
+      spec$labels[i],
+      base_url = base_url,
+      label_parser = spec$label_parser,
+      verbose = verbose,
+      split = split,
+      dataset = dataset,
+      expected = c(
+        n_images = spec$counts[[split]],
+        n_rows = spec$image_dim[["height"]],
+        n_cols = spec$image_dim[["width"]]
       )
-      test <- parse_files(
-        "t10k-images-idx3-ubyte.gz",
-        "t10k-labels-idx1-ubyte.gz",
-        base_url = base_url,
-        verbose = verbose,
-        split = "testing",
-        dataset = dataset
-      )
-      validate_mnist_dataset(
-        train,
-        test,
-        dataset = dataset,
-        expected_counts = c(training = 60000L, testing = 10000L)
-      )
-      combine_image_label_results(train, test, as = as)
-    },
+    )
+  }
+  selected <- if (split == "all") names(spec$counts) else split
+  splits <- with_download_timeout(
+    lapply(stats::setNames(selected, selected), read_split),
     timeout = timeout
   )
+  validate_mnist_dataset(splits, dataset, spec$counts, spec$image_dim)
+  if (split == "all") {
+    if (verbose && dataset == "QMNIST") {
+      message(
+        "Read ",
+        nrow(splits$training$data),
+        " training and ",
+        nrow(splits$testing$data),
+        " testing images"
+      )
+    }
+    result <- combine_image_label_results(splits$training, splits$testing)
+  } else {
+    result <- splits[[split]]
+  }
+  if (as == "list") {
+    return(result)
+  }
+  data.frame(result$data, Label = result$meta$label)
 }
 
 validate_mnist_dataset <- function(
-  train,
-  test,
+  splits,
   dataset,
   expected_counts,
   expected_image_dim = c(height = 28L, width = 28L),
   valid_labels = 0:9
 ) {
-  splits <- list(training = train, testing = test)
   for (split in names(splits)) {
     result <- splits[[split]]
     if (!identical(result$image_dim, expected_image_dim)) {
@@ -222,13 +257,18 @@ open_binary_file <- function(filename, base_url = mnist_url, verbose = FALSE) {
 # @param verbose If \code{TRUE}, generate a diagnostic message as files are
 # downloaded.
 # @return Vector of integers representing the digits.
-parse_image_file <- function(filename, base_url = mnist_url, verbose = FALSE) {
+parse_image_file <- function(
+  filename,
+  base_url = mnist_url,
+  verbose = FALSE,
+  expected = NULL
+) {
   f <- open_binary_file(filename, base_url = base_url, verbose = verbose)
   on.exit(close(f), add = TRUE)
-  parse_mnist_image_connection(f, asset = filename)
+  parse_mnist_image_connection(f, asset = filename, expected = expected)
 }
 
-parse_mnist_image_connection <- function(f, asset) {
+parse_mnist_image_connection <- function(f, asset, expected = NULL) {
   asset <- paste0("MNIST image asset '", asset, "'")
   magic <- read_binary_scalar(
     f,
@@ -268,6 +308,7 @@ parse_mnist_image_connection <- function(f, asset) {
     header = c(magic = magic, n_images = n_images, n_rows = n_rows)
   )
   dimensions <- c(n_images = n_images, n_rows = n_rows, n_cols = n_cols)
+  check_binary_shape(dimensions, expected, asset)
   pixel_count <- binary_safe_product(dimensions, asset)
   pixels_per_image <- binary_safe_product(
     dimensions[c("n_rows", "n_cols")],
@@ -300,13 +341,18 @@ parse_mnist_image_connection <- function(f, asset) {
 # @param verbose If \code{TRUE}, generate a diagnostic message as files are
 # downloaded.
 # @return Vector of integers representing the digits.
-parse_label_file <- function(filename, base_url = mnist_url, verbose = FALSE) {
+parse_label_file <- function(
+  filename,
+  base_url = mnist_url,
+  verbose = FALSE,
+  expected = NULL
+) {
   f <- open_binary_file(filename, base_url = base_url, verbose = verbose)
   on.exit(close(f), add = TRUE)
-  parse_mnist_label_connection(f, asset = filename)
+  parse_mnist_label_connection(f, asset = filename, expected = expected)
 }
 
-parse_mnist_label_connection <- function(f, asset) {
+parse_mnist_label_connection <- function(f, asset, expected = NULL) {
   asset <- paste0("MNIST label asset '", asset, "'")
   magic <- read_binary_scalar(
     f,
@@ -328,6 +374,7 @@ parse_mnist_label_connection <- function(f, asset) {
     header = c(magic = magic)
   )
   dimensions <- c(n_labels = n_labels)
+  check_binary_shape(dimensions, c(n_labels = expected), asset)
   label_count <- binary_safe_product(dimensions, asset)
   labels <- read_binary_exact(
     f,
@@ -368,15 +415,18 @@ parse_files <- function(
   label_parser = parse_label_file,
   verbose = FALSE,
   split = "training",
-  dataset = "MNIST"
+  dataset = "MNIST",
+  expected = NULL
 ) {
   images <- parse_image_file(
     image_filename,
+    expected = expected,
     base_url = base_url,
     verbose = verbose
   )
   labels <- label_parser(
     label_filename,
+    expected = expected[["n_images"]],
     base_url = base_url,
     verbose = verbose
   )
@@ -445,6 +495,7 @@ format_image_label_result <- function(
     meta <- cbind(meta, as.data.frame(qmnist_metadata))
   }
   image_dim <- attr(images, "image_dim")
+  attr(images, "image_dim") <- NULL
   if (is.null(image_dim)) {
     side <- sqrt(ncol(images))
     image_dim <- c(height = side, width = side)
@@ -458,12 +509,7 @@ format_image_label_result <- function(
   )
 }
 
-combine_image_label_results <- function(
-  train,
-  test,
-  as = c("data.frame", "list")
-) {
-  as <- image_result_as(as)
+combine_image_label_results <- function(train, test) {
   validate_image_result_compatibility(train, test)
   result <- new_image_result(
     data = rbind(train$data, test$data),
@@ -473,8 +519,5 @@ combine_image_label_results <- function(
     source = train$source
   )
   result$meta$id <- seq_len(nrow(result$data))
-  if (as == "list") {
-    return(result)
-  }
-  data.frame(result$data, Label = result$meta$label)
+  result
 }

@@ -2,17 +2,20 @@ qmnist_url <- "https://github.com/facebookresearch/qmnist/raw/refs/heads/main/"
 
 #' Download QMNIST
 #'
-#' Download QMNIST database of handwritten digits. This is the same as the
-#' MNIST digits, but with an extended test dataset of 60,000 digits.
+#' QMNIST reconstructs handwritten digits from NIST and extends the test set
+#' to 60,000 images. The training set and first 10,000 test images correspond
+#' to the MNIST examples in the same order. Their pixel values can differ,
+#' which can change nearest neighbors.
 #'
-#' Downloads the image and label files for the training and test datasets from
+#' Downloads the image and label files for the requested splits from
 #' <https://github.com/facebookresearch/qmnist> and converts them to a data
 #' frame or canonical list result.
 #'
 #' @format A data frame with 785 variables:
 #'
 #' * `px1`, `px2`, `px3` ... `px784`: Integer pixel
-#'   value, from 0 (white) to 255 (black).
+#'   intensity from 0 to 255. The default palette in [show_mnist_digit()]
+#'   displays low values as dark and high values as light.
 #' * `Label`: The digit represented by the image, in the range 0-9.
 #'
 #' Pixels are organized row-wise. The `Label` variable is stored as a
@@ -34,6 +37,7 @@ qmnist_url <- "https://github.com/facebookresearch/qmnist/raw/refs/heads/main/"
 #' @param as Return format. Use `"data.frame"` for the original data frame
 #'   shape, or `"list"` for the canonical image result described in
 #'   [download_mnist()].
+#' @inheritParams download_mnist
 #' @param timeout Minimum download timeout in seconds. The default is 30
 #'   minutes; a larger existing global R timeout is preserved.
 #' @return If `as = "data.frame"`, a data frame containing the QMNIST
@@ -60,43 +64,16 @@ download_qmnist <- function(
   base_url = qmnist_url,
   verbose = FALSE,
   as = c("data.frame", "list"),
-  timeout = 1800
+  timeout = 1800,
+  split = c("all", "training", "testing")
 ) {
-  with_download_timeout(
-    {
-      as <- image_result_as(as)
-      train <- parse_files(
-        "qmnist-train-images-idx3-ubyte.gz",
-        "qmnist-train-labels-idx2-int.gz",
-        label_parser = parse_extended_label_file,
-        base_url = base_url,
-        verbose = verbose,
-        split = "training",
-        dataset = "QMNIST"
-      )
-      test <- parse_files(
-        "qmnist-test-images-idx3-ubyte.gz",
-        "qmnist-test-labels-idx2-int.gz",
-        label_parser = parse_extended_label_file,
-        base_url = base_url,
-        verbose = verbose,
-        split = "testing",
-        dataset = "QMNIST"
-      )
-      if (verbose) {
-        n_train <- nrow(train$data)
-        n_test <- nrow(test$data)
-        message("Read ", n_train, " training and ", n_test, " images")
-      }
-      validate_mnist_dataset(
-        train,
-        test,
-        dataset = "QMNIST",
-        expected_counts = c(training = 60000L, testing = 60000L)
-      )
-      combine_image_label_results(train, test, as = as)
-    },
-    timeout = timeout
+  download_mnist_dataset(
+    base_url,
+    verbose,
+    as,
+    timeout,
+    dataset = "QMNIST",
+    split = split
   )
 }
 
@@ -115,14 +92,19 @@ qmnist_extended_label_columns <- c(
 parse_extended_label_file <- function(
   filename,
   base_url = qmnist_url,
-  verbose = FALSE
+  verbose = FALSE,
+  expected = NULL
 ) {
   f <- open_binary_file(filename, base_url = base_url, verbose = verbose)
   on.exit(close(f), add = TRUE)
-  parse_qmnist_extended_label_connection(f, asset = filename)
+  parse_qmnist_extended_label_connection(
+    f,
+    asset = filename,
+    expected = expected
+  )
 }
 
-parse_qmnist_extended_label_connection <- function(f, asset) {
+parse_qmnist_extended_label_connection <- function(f, asset, expected = NULL) {
   asset <- paste0("QMNIST extended label asset '", asset, "'")
   magic <- read_binary_scalar(
     f,
@@ -172,6 +154,7 @@ parse_qmnist_extended_label_connection <- function(f, asset) {
     )
   }
 
+  check_binary_shape(dimensions, c(n_rows = expected), asset)
   value_count <- binary_safe_product(dimensions, asset)
   values <- read_binary_exact(
     f,

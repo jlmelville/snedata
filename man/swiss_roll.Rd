@@ -4,7 +4,13 @@
 \alias{swiss_roll}
 \title{Swiss Roll Data Set}
 \usage{
-swiss_roll(n = 1000, min_phi = 1.5 * pi, max_phi = 4.5 * pi, max_z = 10)
+swiss_roll(
+  n = 1000,
+  min_phi = 1.5 * pi,
+  max_phi = 4.5 * pi,
+  max_z = 10,
+  as = c("data.frame", "list")
+)
 }
 \arguments{
 \item{n}{Number of points to create.}
@@ -13,12 +19,23 @@ swiss_roll(n = 1000, min_phi = 1.5 * pi, max_phi = 4.5 * pi, max_z = 10)
 
 \item{max_phi}{Maximum value of the range of \code{phi} to sample from.}
 
-\item{max_z}{Maximum value of the \code{z} range to sample from (minimum
-values is always 0).}
+\item{max_z}{Upper limit for \code{z}. The lower limit is zero.}
+
+\item{as}{Return a \code{"data.frame"} (default) or a \code{"list"} with the
+underlying coordinates for evaluating an embedding.}
 }
 \value{
-Data frame with \code{x}, \code{y}, \code{z} columns containing the
-coordinates of the points and \code{color} the RGB color.
+By default, a data frame with \code{x}, \code{y}, \code{z} and \code{color} columns.
+With \code{as = "list"}, each component has one row per sample.
+\itemize{
+\item \code{data} is the observed three-column coordinate matrix.
+\item \code{intrinsic} is the unrolled two-column matrix. Its coordinates are
+arc length along the spiral measured from angle zero and height \code{z}.
+Euclidean distances here give distances along the surface.
+\item \code{meta} is a data frame of sampling parameters \code{phi} (radians) and \code{z},
+plus \code{color}.
+\item \code{noiseless} equals \code{data} because the roll has no added noise.
+}
 }
 \description{
 Simulation data randomly sampled from a 2D plane curled up into 3 dimensions.
@@ -40,9 +57,8 @@ where \code{phi} is sampled between \code{3 * pi / 2} and \code{4.5 * pi}, and \
 sampled between 0 and 10. The ranges of \code{phi} and \code{z} can be modified, if
 desired.
 
-Points are colored based on the value of phi. If you unrolled the manifold
-into a flat sheet, you would see the color change linearly in the direction
-you unrolled it. Or just plot the x-y cross section (see the examples).
+Hue varies with the angle \code{phi}. Equal changes in angle cover more arc
+length towards the outside of the spiral.
 }
 \examples{
 \dontrun{

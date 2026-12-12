@@ -51,9 +51,11 @@ test_that("partial archives follow cleanup and leave caller siblings intact", {
     },
     .package = "snedata"
   )
-  parent <- tempfile()
+  root <- tempfile()
+  dir.create(root)
+  on.exit(unlink(root, recursive = TRUE), add = TRUE)
+  parent <- file.path(root, "caller[1]")
   dir.create(parent)
-  on.exit(unlink(parent, recursive = TRUE), add = TRUE)
   sibling <- file.path(parent, "caller-directory")
   dir.create(sibling)
   writeLines("keep", file.path(sibling, "sentinel"))
@@ -81,6 +83,7 @@ test_that("Newsgroups retains downloaded archives on extraction failure when req
     download_asset = function(url, destfile, ...) {
       writeBin(as.raw(1:3), destfile)
     },
+    verify_newsgroups_archive = function(...) NULL,
     extract_tar_safely = function(...) stop("extraction failed"),
     .package = "snedata"
   )
@@ -104,5 +107,46 @@ test_that("Newsgroups retains downloaded archives on extraction failure when req
       expect_identical(readBin(archives, "raw", 100L), as.raw(1:3))
     }
     expect_identical(readLines(file.path(parent, "sentinel")), "keep")
+  }
+})
+
+test_that("cleanup treats bracketed paths literally", {
+  local_mocked_bindings(
+    stop_if_not_installed = function(...) NULL,
+    download_asset = function(url, destfile, ...) {
+      writeLines("partial", destfile)
+      stop("interrupted")
+    },
+    .package = "snedata"
+  )
+  parent <- tempfile()
+  dir.create(parent)
+  on.exit(unlink(parent, recursive = TRUE), add = TRUE)
+  cases <- c(
+    archive_downloaders(),
+    list(
+      news = list(
+        fun = download_twenty_newsgroups,
+        argument = "tmpdir",
+        ext = ""
+      )
+    )
+  )
+  for (case in cases) {
+    for (directory in c(FALSE, TRUE)) {
+      base <- tempfile(tmpdir = parent)
+      literal <- paste0(base, "[1]", case$ext)
+      sibling <- paste0(base, "1", case$ext)
+      if (directory) {
+        dir.create(sibling)
+        sibling <- file.path(sibling, "sentinel")
+      }
+      writeLines("keep", sibling)
+      args <- list()
+      args[[case$argument]] <- literal
+      expect_error(do.call(case$fun, args), "interrupted")
+      expect_false(file.exists(literal))
+      expect_identical(readLines(sibling), "keep")
+    }
   }
 })

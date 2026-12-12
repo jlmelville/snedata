@@ -59,7 +59,6 @@ download_coil20 <- function(
 ) {
   as <- image_result_as(as)
   download_coil(
-    url = coil_url("coil-20", "coil-20-proc.zip"),
     file = file,
     cleanup = cleanup,
     verbose = verbose,
@@ -120,7 +119,6 @@ download_coil100 <- function(
 ) {
   as <- image_result_as(as)
   download_coil(
-    url = coil_url("coil-100", "coil-100.zip"),
     file = file,
     cleanup = cleanup,
     verbose = verbose,
@@ -181,29 +179,34 @@ coil_url <- function(...) {
 }
 
 download_coil <- function(
-  url,
+  spec,
   file = NULL,
   cleanup = TRUE,
   verbose = FALSE,
   as = c("data.frame", "list"),
-  timeout = 1800,
-  spec
+  timeout = 1800
 ) {
   stop_if_not_installed("png")
   as <- image_result_as(as)
-  paths <- setup_coil_download_paths(url = url, file = file)
+  paths <- setup_coil_download_paths(url = spec$url, file = file)
   if (cleanup) {
     on.exit(
-      cleanup_owned_paths(paths$owned_paths, verbose = verbose),
+      cleanup_owned_path(paths$workdir, verbose, recursive = TRUE),
       add = TRUE
     )
   }
 
   create_archive_file(paths$destfile)
-  paths$owned_paths <- c(paths$owned_paths, paths$destfile)
+  if (cleanup) {
+    on.exit(
+      cleanup_owned_path(paths$destfile, verbose),
+      add = TRUE,
+      after = FALSE
+    )
+  }
 
   download_asset(
-    url,
+    spec$url,
     paths$destfile,
     verbose = verbose,
     timeout = timeout
@@ -228,11 +231,11 @@ setup_coil_download_paths <- function(url, file = NULL) {
     return(list(
       destfile = file.path(workdir, basename(url)),
       exdir = file.path(workdir, "extracted"),
-      owned_paths = workdir
+      workdir = workdir
     ))
   }
 
-  destfile <- add_zip_extension(file)
+  destfile <- add_zip_extension(path.expand(file))
   check_new_archive_path(destfile)
   exdir <- tempfile("coil-extract-", tmpdir = dirname(destfile))
   if (!dir.create(exdir)) {
@@ -241,7 +244,7 @@ setup_coil_download_paths <- function(url, file = NULL) {
   list(
     destfile = destfile,
     exdir = exdir,
-    owned_paths = exdir
+    workdir = exdir
   )
 }
 
@@ -263,7 +266,7 @@ read_coil_zip <- function(
     }
   }
   if (cleanup && owns_exdir) {
-    on.exit(cleanup_owned_paths(exdir, verbose = verbose), add = TRUE)
+    on.exit(cleanup_owned_path(exdir, verbose, recursive = TRUE), add = TRUE)
   }
 
   if (!dir.exists(exdir) && !dir.create(exdir, recursive = TRUE)) {
@@ -277,10 +280,9 @@ read_coil_zip <- function(
     zipfile,
     " to ",
     exdir,
-    " (this can take a long time)",
     verbose = verbose
   )
-  utils::unzip(zipfile, files = entries, exdir = exdir)
+  utils::unzip(zipfile, exdir = exdir)
 
   read_coil_dir(
     exdir,
@@ -374,7 +376,7 @@ read_coil_files <- function(
     },
     source = list(
       dataset = if (is.null(spec)) "COIL" else spec$name,
-      url = coil_base_url
+      url = if (is.null(spec)) coil_base_url else spec$url
     ),
     as = as
   )
@@ -615,6 +617,7 @@ normalize_zip_entry <- function(entry) {
 coil20_spec <- function() {
   list(
     name = "COIL-20",
+    url = coil_url("coil-20", "coil-20-proc.zip"),
     dim = c(height = 128L, width = 128L),
     object_range = 1:20,
     pose_range = 0:71,
@@ -625,6 +628,7 @@ coil20_spec <- function() {
 coil100_spec <- function() {
   list(
     name = "COIL-100",
+    url = coil_url("coil-100", "coil-100.zip"),
     dim = c(height = 128L, width = 128L, channels = 3L),
     object_range = 1:100,
     pose_range = seq(0, 355, by = 5),
