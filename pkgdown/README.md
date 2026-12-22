@@ -1,5 +1,9 @@
 # Maintaining the website
 
+To regenerate the six plots in the package README, run
+`Rscript --vanilla pkgdown/plot-datasets.R` from the package root with
+`pkgload` and `ragg` installed.
+
 Build the site locally from the package root:
 
 ```r

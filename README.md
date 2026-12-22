@@ -11,6 +11,12 @@ This package provides functions for generating simple simulation datasets for us
 Neighbor Embedding and related dimensionality reduction methods, most obviously the very popular
 [t-SNE](https://lvdmaaten.github.io/tsne/).
 
+![Six scatter plots showing a regular grid, a coiled helix, a tight cluster inside a diffuse one, a spiral, an S-shaped curve and a three-lobed knot.](man/figures/README-datasets.png)
+
+You can generate all six datasets locally. The plots show the first two
+coordinates of each dataset except for the S-curve, which is easiest to see
+in the x-z plane.
+
 ## Datasets
 
 The package includes simulation datasets, the datasets from
