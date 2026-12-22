@@ -100,9 +100,9 @@ text(pca$x[, 1:2], labels = mnist_r1000$Label, cex = 0.5,
 # save to disk
 save(mnist, file = "mnist.Rda")
 
-# To avoid a very wide data frame and retain explicit split metadata:
+# Keep training images and their labels together
 mnist_list <- download_mnist(as = "list")
-mnist_train <- mnist_list$data[mnist_list$meta$split == "training", ]
+mnist_train <- subset_images(mnist_list, mnist_list$meta$split == "training")
 
 # download the original Isomap Swiss Roll dataset from the Internet Archive
 # requires the optional R.matlab package

@@ -7,6 +7,8 @@
   coordinates and `meta$cluster` to identify which Gaussian generated each point.
 - Image datasets returned with `as = "list"` now have class `snedata_image`
   and print a compact summary. The list fields and indexing are unchanged.
+- `subset_images()` selects or reorders observations in an image dataset,
+  keeping the pixels, labels and original IDs together.
 - `show_frey_face()` and `show_olivetti_face()` now display faces with
   square pixels, no axes and a linear grayscale palette by default.
 - The Distill circle, trefoil, orthogonal step, random walk and random jump

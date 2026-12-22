@@ -11,6 +11,7 @@
 #' order, split counts when available, and metadata columns. For a result
 #' `x`, use `x$data` to access the pixels and `x$meta` for the matching metadata.
 #' Ordinary list indexing applies, so `x[1]` selects the first component.
+#' Use [subset_images()] to select observations and their metadata together.
 #'
 #' Metadata names are lower case: `label`, `description`, `split`, `id`,
 #' `object`, and `pose` are used when applicable. Dataset-specific source fields
@@ -22,6 +23,60 @@
 #' @aliases snedata_image print.snedata_image
 #' @keywords datasets
 NULL
+
+#' Select observations from an image dataset
+#'
+#' Select the same rows of the pixel matrix and its metadata. Each row
+#' contains a complete observation, including both cameras for Small NORB.
+#'
+#' @param x A [canonical image result][image-results] of class `snedata_image`
+#'   returned by an image downloader with `as = "list"`.
+#' @param rows A vector of distinct positive integer row positions in `x`,
+#'   or a logical vector with one `TRUE` or `FALSE` per observation. Missing
+#'   values are not allowed. Use `integer(0)` to select no observations.
+#' @return A `snedata_image` with the selected rows in the requested order.
+#'   The original IDs, split assignments, image dimensions, channel order
+#'   and source are preserved. A single row still has a matrix in `data`.
+#' @examples
+#' \dontrun{
+#' mnist <- download_mnist(as = "list", split = "testing")
+#' digits <- subset_images(mnist, mnist$meta$label %in% c("3", "8"))
+#' pair <- subset_images(digits, c(2, 1))
+#' pair$meta
+#' show_mnist_digit(pair, 1)
+#' }
+#' @export
+subset_images <- function(x, rows) {
+  if (!inherits(x, "snedata_image")) {
+    stop("`x` must be a snedata_image object", call. = FALSE)
+  }
+  n <- nrow(x$data)
+  if (is.vector(rows, "logical")) {
+    if (length(rows) != n || anyNA(rows)) {
+      stop("`rows` must have one TRUE or FALSE per observation", call. = FALSE)
+    }
+  } else {
+    if (
+      !is.vector(rows, "numeric") ||
+        (length(rows) > 0L && !is_positive_integer_vector(rows))
+    ) {
+      stop(
+        "`rows` must be a vector of positive integers or logicals",
+        call. = FALSE
+      )
+    }
+    if (any(rows > n)) {
+      stop("Row position out of range for ", n, " observations", call. = FALSE)
+    }
+    if (anyDuplicated(rows)) {
+      stop("`rows` must not contain duplicate positions", call. = FALSE)
+    }
+  }
+
+  x$data <- x$data[rows, , drop = FALSE]
+  x$meta <- x$meta[rows, , drop = FALSE]
+  x
+}
 
 # Canonical image-dataset result helpers.
 
@@ -141,7 +196,7 @@ print.snedata_image <- function(x, ...) {
   size <- paste(x$image_dim, collapse = " x ")
   channels <- paste(x$channel_order, collapse = ", ")
   field("image_dim", sprintf("%s (%s)", size, channels))
-  if (!is.null(x$meta$split)) {
+  if (nrow(x$data) > 0L && !is.null(x$meta$split)) {
     totals <- table(x$meta$split)
     totals <- totals[totals > 0L]
     sizes <- paste(counts(as.integer(totals)), names(totals), collapse = ", ")

@@ -281,6 +281,52 @@ test_that("MNIST-family wrappers expose canonical lists from local fixtures", {
   )
 })
 
+test_that("image selections keep pixels, IDs and split metadata together", {
+  x <- format_cifar_result(
+    matrix(1:3, nrow = 3, ncol = 3072),
+    c(8L, 0L, 4L),
+    split = c("training", "training", "testing"),
+    as = "list"
+  )
+  selected <- subset_images(x, c(3, 1))
+  expect_s3_class(selected, "snedata_image")
+  expect_identical(selected$data, x$data[c(3, 1), , drop = FALSE])
+  expect_identical(selected$meta, x$meta[c(3, 1), , drop = FALSE])
+  expect_identical(selected$image_dim, x$image_dim)
+  expect_identical(selected$channel_order, x$channel_order)
+  expect_identical(selected$source, x$source)
+
+  one <- subset_images(selected, selected$meta$split == "testing")
+  expect_identical(one, subset_images(x, 3L))
+  expect_identical(dim(one$data), c(1L, 3072L))
+  expect_identical(one$meta$id, 3L)
+
+  empty <- subset_images(x, integer())
+  expect_identical(empty, subset_images(x, x$meta$label == "7"))
+  expect_identical(dim(empty$data), c(0L, 3072L))
+  expect_identical(empty$meta, x$meta[integer(), , drop = FALSE])
+  lines <- utils::capture.output(print(empty))
+  expect_false(any(grepl("^ +split ", lines)))
+})
+
+test_that("image selections reject ambiguous and invalid positions", {
+  x <- format_coil_result(
+    matrix(0, nrow = 2, ncol = 128 * 128),
+    c(1L, 2L),
+    c(0L, 0L),
+    coil20_spec(),
+    as = "list"
+  )
+  expect_error(subset_images(unclass(x), 1), "snedata_image")
+  expect_error(subset_images(x, TRUE), "one TRUE or FALSE")
+  expect_error(subset_images(x, c(NA, TRUE)), "one TRUE or FALSE")
+  expect_error(subset_images(x, c(1, 1)), "duplicate")
+  expect_error(subset_images(x, 3), "out of range")
+  for (rows in list(0, -1, 1.5, NA_real_, Inf, "1", factor(1), matrix(1))) {
+    expect_error(subset_images(x, rows), "positive integer")
+  }
+})
+
 test_that("image viewers dispatch over legacy data frames and canonical lists", {
   mnist_data <- matrix(seq_len(784), nrow = 1)
   mnist <- new_image_result(

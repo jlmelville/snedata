@@ -18,6 +18,7 @@ matrix dimensions (observations by features), image dimensions, channel
 order, split counts when available, and metadata columns. For a result
 \code{x}, use \code{x$data} to access the pixels and \code{x$meta} for the matching metadata.
 Ordinary list indexing applies, so \code{x[1]} selects the first component.
+Use \code{\link[=subset_images]{subset_images()}} to select observations and their metadata together.
 
 Metadata names are lower case: \code{label}, \code{description}, \code{split}, \code{id},
 \code{object}, and \code{pose} are used when applicable. Dataset-specific source fields
