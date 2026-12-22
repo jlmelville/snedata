@@ -29,11 +29,10 @@ circle of unit radius via
 where the angle subtended by the point at the center of the circle has
 been uniformly sampled.
 
-Each point is then replicated 20 times, with a slight perturbation to
-the original coordinate (using a normal distribution with a standard
-deviation of 0.1). Only the twenty jittered points are added to the data
-frame. Each point has a color linearly mapped from the angle of the
-original unjittered point to a rainbow color scheme.
+Each point is replicated 20 times with independent Gaussian noise added
+to both coordinates. The standard deviation is 0.1, ten times that of
+the original Distill example, so nearby clusters overlap more. Each
+cluster takes its color from the angle of its center.
 
 ## References
 

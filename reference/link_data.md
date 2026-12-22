@@ -13,7 +13,7 @@ link_data(n)
 
 - n:
 
-  Number of points to sample.
+  Number of points per ring, giving `2 * n` rows in all.
 
 ## Value
 

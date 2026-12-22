@@ -63,6 +63,10 @@
 <!-- badges: start -->
 
 <p>This package provides functions for generating simple simulation datasets for use in Stochastic Neighbor Embedding and related dimensionality reduction methods, most obviously the very popular <a href="https://lvdmaaten.github.io/tsne/" class="external-link">t-SNE</a>.</p>
+<div class="float">
+<img src="reference/figures/README-datasets.png" alt="Six scatter plots showing a regular grid, a coiled helix, a tight cluster inside a diffuse one, a spiral, an S-shaped curve and a three-lobed knot."><div class="figcaption">Six scatter plots showing a regular grid, a coiled helix, a tight cluster inside a diffuse one, a spiral, an S-shaped curve and a three-lobed knot.</div>
+</div>
+<p>You can generate all six datasets locally. The plots show the first two coordinates of each dataset except for the S-curve, which is easiest to see in the x-z plane.</p>
 <div class="section level2">
 <h2 id="datasets">Datasets<a class="anchor" aria-label="anchor" href="#datasets"></a>
 </h2>
@@ -80,7 +84,7 @@
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">package</span><span class="op">?</span><span class="va">snedata</span> <span class="co"># lists all the functions</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/help.html" class="external-link">help</a></span><span class="op">(</span>package <span class="op">=</span> <span class="st">"snedata"</span><span class="op">)</span> <span class="co"># list the help topics</span></span>
 <span><span class="op">?</span><span class="fu">snedata</span><span class="fu">::</span><span class="va"><a href="reference/gaussian_data.html">gaussian_data</a></span> <span class="co"># contains links to all the other distill.pub functions</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -118,7 +122,7 @@
 <span>    trefoil_knot <span class="op">=</span> <span class="fu"><a href="reference/trefoil_data.html">trefoil_data</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">150</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># fetch the MNIST data set from the MNIST website</span></span>
+<span><span class="co"># fetch the MNIST data set from the fgnt/mnist mirror on GitHub</span></span>
 <span><span class="va">mnist</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/download_mnist.html">download_mnist</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># view the fifth digit</span></span>

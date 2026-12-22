@@ -5,7 +5,7 @@ Display an image from the Frey faces dataset.
 ## Usage
 
 ``` r
-show_frey_face(df, n, col = grDevices::gray(1/12:1))
+show_frey_face(df, n, col = face_grays)
 ```
 
 ## Arguments
@@ -20,4 +20,5 @@ show_frey_face(df, n, col = grDevices::gray(1/12:1))
 
 - col:
 
-  List of colors to use in the display.
+  A vector of colors, by default 256 evenly spaced shades from black to
+  white.

@@ -7,6 +7,18 @@ datasets for use in Stochastic Neighbor Embedding and related
 dimensionality reduction methods, most obviously the very popular
 [t-SNE](https://lvdmaaten.github.io/tsne/).
 
+![Six scatter plots showing a regular grid, a coiled helix, a tight
+cluster inside a diffuse one, a spiral, an S-shaped curve and a
+three-lobed knot.](reference/figures/README-datasets.png)
+
+Six scatter plots showing a regular grid, a coiled helix, a tight
+cluster inside a diffuse one, a spiral, an S-shaped curve and a
+three-lobed knot.
+
+You can generate all six datasets locally. The plots show the first two
+coordinates of each dataset except for the S-curve, which is easiest to
+see in the x-z plane.
+
 ## Datasets
 
 The package includes simulation datasets, the datasets from [How to use
@@ -32,7 +44,7 @@ pak::pak("jlmelville/snedata")
 
 ``` r
 
-package?snedata # lists all the functions
+help(package = "snedata") # list the help topics
 ?snedata::gaussian_data # contains links to all the other distill.pub functions
 ```
 
@@ -71,7 +83,7 @@ misread_tsne <- list(
     trefoil_knot = trefoil_data(n = 150)
 )
 
-# fetch the MNIST data set from the MNIST website
+# fetch the MNIST data set from the fgnt/mnist mirror on GitHub
 mnist <- download_mnist()
 
 # view the fifth digit

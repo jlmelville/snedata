@@ -65,25 +65,59 @@ on the sphere’s surface.
 
 ## Evaluate an unrolling
 
-For a Swiss roll, use `data` as input to an embedding and compare the
-result with `intrinsic`. Measuring distance along the spiral gives the
-true width of the unrolled sheet. The angle `phi` alone would compress
-the outer turns.
+How do you tell if you’ve done a good job of unrolling a Swiss roll?
+With `as = "list"`, you get the coordinates of each point on the flat
+sheet as well as on the roll. Let’s make the sheet a bit taller than
+usual so it’s easier to see.
 
 ``` r
 
 set.seed(42)
-roll <- swiss_roll(n = 1000, as = "list")
-head(round(roll$intrinsic, 2))
+roll <- swiss_roll(n = 1500, max_z = 50, as = "list")
+colors <- roll$meta$color
+
+old <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+plot(
+  roll$data[, c("x", "y")],
+  col = colors,
+  pch = 16,
+  cex = 0.6,
+  asp = 1,
+  main = "Cross-section"
+)
+plot(
+  roll$intrinsic,
+  col = colors,
+  pch = 16,
+  cex = 0.6,
+  asp = 1,
+  xlab = "Arc length",
+  ylab = "Height",
+  main = "Unrolled sheet"
+)
 ```
 
-    ##      arc_length    z
-    ## [1,]      90.79 8.48
-    ## [2,]      93.62 0.63
-    ## [3,]      29.05 8.20
-    ## [4,]      80.48 5.39
-    ## [5,]      59.68 4.99
-    ## [6,]      47.85 0.22
+![The x-y cross-section spirals from red at the center to purple on the
+outside. The same points form a rectangle when plotted by arc length and
+height, with colors running from red on the left to purple on the
+right.](datasets_files/figure-html/unroll-1.png)
+
+``` r
+
+par(old)
+```
+
+It might be tempting to use the angle `phi` as the horizontal
+coordinate. But a quarter turn on the outside of the roll takes you a
+lot further than a quarter turn on the inside. Using the distance along
+the spiral (the arc length) gives the outer turns their fair share of
+the sheet.
+
+Give your embedding method the three columns of `roll$data` and plot the
+result with the same colors. Can you follow the colors from one end to
+the other without any jumps? Now pick a point and find its ten nearest
+neighbors in `roll$intrinsic`. How many of them are still among its ten
+nearest neighbors in your embedding?
 
 The S-curve generators also return `noiseless` coordinates. For
 [`s_curve_hole()`](https://jlmelville.github.io/snedata/reference/s_curve_hole.md)

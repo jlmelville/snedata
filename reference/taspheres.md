@@ -58,3 +58,12 @@ Machine Learning (ICML)* (pp. 7045–7054). PMLR.
 <https://michaelmoor.ml/blog/topoae/main/>
 
 <https://github.com/BorgwardtLab/topological-autoencoders>
+
+## Examples
+
+``` r
+# For d = 1 the spheres are circles in the plane.
+set.seed(42)
+circles <- taspheres(n_samples = 50, d = 1, n_spheres = 4)
+plot(circles[, 1:2], col = circles$labels, pch = 16, asp = 1)
+```

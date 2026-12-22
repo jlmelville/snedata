@@ -53,9 +53,6 @@ global structure. *Neurocomputing*, *169*, 246-261.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-helix1000 <- helix(n = 1000)
-# Coloring should be obvious with a 2D plot of the cross section:
-plot(helix1000$x, helix1000$y, col = helix1000$color, pch = 20)
-} # }
+coils <- helix(500)
+with(coils, plot(x, y, col = color, pch = 16, asp = 1))
 ```

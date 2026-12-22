@@ -61,3 +61,12 @@ Res*, *22*, 1-73.
 ## See also
 
 the [PaCMAP homepage](https://github.com/YingfanWang/PaCMAP).
+
+## Examples
+
+``` r
+# Unroll the surface to see the hole.
+set.seed(42)
+sheet <- s_curve_hole(1000, as = "list")
+plot(sheet$intrinsic, col = sheet$meta$color, pch = 16, asp = 1)
+```

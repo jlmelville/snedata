@@ -5,7 +5,7 @@ Display an image from the Olivetti faces dataset.
 ## Usage
 
 ``` r
-show_olivetti_face(df, face, pose, col = grDevices::gray(1/12:1))
+show_olivetti_face(df, face, pose, col = face_grays)
 ```
 
 ## Arguments
@@ -26,4 +26,5 @@ show_olivetti_face(df, face, pose, col = grDevices::gray(1/12:1))
 
 - col:
 
-  List of colors to use in the display.
+  A vector of colors, by default 256 evenly spaced shades from black to
+  white.

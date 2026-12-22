@@ -41,7 +41,13 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9005" id="snedata-0009005">snedata 0.0.0.9005<a class="anchor" aria-label="anchor" href="#snedata-0009005"></a></h2>
-<p><em>December 11 2026</em></p>
+<p><em>December 22 2026</em></p>
+<ul><li>
+<code><a href="../reference/show_frey_face.html">show_frey_face()</a></code> and <code><a href="../reference/show_olivetti_face.html">show_olivetti_face()</a></code> now display faces with square pixels, no axes and a linear grayscale palette by default.</li>
+<li>The Distill circle, trefoil, orthogonal step, random walk and random jump generators now use the original fixed color scale. This changes the <code>color</code> column while preserving coordinates for a given seed.</li>
+<li>
+<code><a href="../reference/download_twenty_newsgroups.html">download_twenty_newsgroups()</a></code> and <code><a href="../reference/random_circle_cluster_data.html">random_circle_cluster_data()</a></code> now number rows consecutively. Use <code>Id</code> to identify a Newsgroups document across subsets.</li>
+</ul><p><em>December 11 2026</em></p>
 <ul><li>Fixed archive cleanup in the CIFAR-10, COIL and 20 Newsgroups downloaders. Paths containing wildcard characters could cause unrelated files and directories to be deleted.</li>
 <li>
 <code><a href="../reference/swiss_roll.html">swiss_roll()</a></code>, <code><a href="../reference/s_curve.html">s_curve()</a></code> and <code><a href="../reference/s_curve_hole.html">s_curve_hole()</a></code> now offer <code>as = "list"</code> with observed, noiseless and intrinsic coordinates and sampling metadata.</li>

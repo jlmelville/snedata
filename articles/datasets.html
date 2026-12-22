@@ -234,21 +234,48 @@ points lie on the sphere’s surface.</p>
 <div class="section level2">
 <h2 id="evaluate-an-unrolling">Evaluate an unrolling<a class="anchor" aria-label="anchor" href="#evaluate-an-unrolling"></a>
 </h2>
-<p>For a Swiss roll, use <code>data</code> as input to an embedding and
-compare the result with <code>intrinsic</code>. Measuring distance along
-the spiral gives the true width of the unrolled sheet. The angle
-<code>phi</code> alone would compress the outer turns.</p>
+<p>How do you tell if you’ve done a good job of unrolling a Swiss roll?
+With <code>as = "list"</code>, you get the coordinates of each point on
+the flat sheet as well as on the roll. Let’s make the sheet a bit taller
+than usual so it’s easier to see.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">roll</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/swiss_roll.html">swiss_roll</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">1000</span>, as <span class="op">=</span> <span class="st">"list"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">roll</span><span class="op">$</span><span class="va">intrinsic</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##      arc_length    z</span></span>
-<span><span class="co">## [1,]      90.79 8.48</span></span>
-<span><span class="co">## [2,]      93.62 0.63</span></span>
-<span><span class="co">## [3,]      29.05 8.20</span></span>
-<span><span class="co">## [4,]      80.48 5.39</span></span>
-<span><span class="co">## [5,]      59.68 4.99</span></span>
-<span><span class="co">## [6,]      47.85 0.22</span></span></code></pre>
+<span><span class="va">roll</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/swiss_roll.html">swiss_roll</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">1500</span>, max_z <span class="op">=</span> <span class="fl">50</span>, as <span class="op">=</span> <span class="st">"list"</span><span class="op">)</span></span>
+<span><span class="va">colors</span> <span class="op">&lt;-</span> <span class="va">roll</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">color</span></span>
+<span></span>
+<span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">roll</span><span class="op">$</span><span class="va">data</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  col <span class="op">=</span> <span class="va">colors</span>,</span>
+<span>  pch <span class="op">=</span> <span class="fl">16</span>,</span>
+<span>  cex <span class="op">=</span> <span class="fl">0.6</span>,</span>
+<span>  asp <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  main <span class="op">=</span> <span class="st">"Cross-section"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">roll</span><span class="op">$</span><span class="va">intrinsic</span>,</span>
+<span>  col <span class="op">=</span> <span class="va">colors</span>,</span>
+<span>  pch <span class="op">=</span> <span class="fl">16</span>,</span>
+<span>  cex <span class="op">=</span> <span class="fl">0.6</span>,</span>
+<span>  asp <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  xlab <span class="op">=</span> <span class="st">"Arc length"</span>,</span>
+<span>  ylab <span class="op">=</span> <span class="st">"Height"</span>,</span>
+<span>  main <span class="op">=</span> <span class="st">"Unrolled sheet"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="datasets_files/figure-html/unroll-1.png" class="r-plt" alt="The x-y cross-section spirals from red at the center to purple on the outside. The same points form a rectangle when plotted by arc length and height, with colors running from red on the left to purple on the right." width="768"></p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span></span></code></pre></div>
+<p>It might be tempting to use the angle <code>phi</code> as the
+horizontal coordinate. But a quarter turn on the outside of the roll
+takes you a lot further than a quarter turn on the inside. Using the
+distance along the spiral (the arc length) gives the outer turns their
+fair share of the sheet.</p>
+<p>Give your embedding method the three columns of
+<code>roll$data</code> and plot the result with the same colors. Can you
+follow the colors from one end to the other without any jumps? Now pick
+a point and find its ten nearest neighbors in
+<code>roll$intrinsic</code>. How many of them are still among its ten
+nearest neighbors in your embedding?</p>
 <p>The S-curve generators also return <code>noiseless</code>
 coordinates. For <code><a href="../reference/s_curve_hole.html">s_curve_hole()</a></code> the unrolling can place two
 points close together even when a path on the surface has to go around

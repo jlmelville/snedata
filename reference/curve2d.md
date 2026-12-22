@@ -32,3 +32,11 @@ Res*, *22*, 1-73.
 ## See also
 
 the [PaCMAP homepage](https://github.com/YingfanWang/PaCMAP).
+
+## Examples
+
+``` r
+set.seed(42)
+curve <- curve2d()
+with(curve, plot(x, y, col = color, pch = 16, asp = 1))
+```

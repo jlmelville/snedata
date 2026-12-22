@@ -90,10 +90,9 @@ by locally linear embedding. *Science*, *290*(5500), 2323-2326.
 
 If the idea of flattening a Swiss Roll didn't originate in that
 publication, it was certainly popularized for its use in nonlinear
-dimensionality reduction. A Matlab-formatted version of that dataset is
-still available at:
-
-[http://web.mit.edu/cocosci/isomap/datasets.html](http://web.mit.edu/cocosci/isomap/datasets.md)
+dimensionality reduction. Use
+[`download_isomap_swiss_roll()`](https://jlmelville.github.io/snedata/reference/download_isomap_swiss_roll.md)
+to get an archived copy of the Isomap dataset.
 
 I'm not sure exactly what parameters were used to generate it, but you
 can get something similar by calling:
@@ -102,9 +101,7 @@ can get something similar by calling:
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-swiss1000 <- swiss_roll(n = 1000)
-# Coloring should be obvious with a 2D plot of the cross section:
-plot(swiss1000$x, swiss1000$y, col = swiss1000$color, pch = 20)
-} # }
+set.seed(42)
+roll <- swiss_roll(500)
+with(roll, plot(x, y, col = color, pch = 16, asp = 1))
 ```

@@ -2,6 +2,22 @@
 
 ## snedata 0.0.0.9005
 
+*December 22 2026*
+
+- [`show_frey_face()`](https://jlmelville.github.io/snedata/reference/show_frey_face.md)
+  and
+  [`show_olivetti_face()`](https://jlmelville.github.io/snedata/reference/show_olivetti_face.md)
+  now display faces with square pixels, no axes and a linear grayscale
+  palette by default.
+- The Distill circle, trefoil, orthogonal step, random walk and random
+  jump generators now use the original fixed color scale. This changes
+  the `color` column while preserving coordinates for a given seed.
+- [`download_twenty_newsgroups()`](https://jlmelville.github.io/snedata/reference/download_twenty_newsgroups.md)
+  and
+  [`random_circle_cluster_data()`](https://jlmelville.github.io/snedata/reference/random_circle_cluster_data.md)
+  now number rows consecutively. Use `Id` to identify a Newsgroups
+  document across subsets.
+
 *December 11 2026*
 
 - Fixed archive cleanup in the CIFAR-10, COIL and 20 Newsgroups

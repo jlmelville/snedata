@@ -33,3 +33,11 @@ A dataset like this was used in: Lee, J. A., Peluffo-Ordo'nez, D. H., &
 Verleysen, M. (2015). Multi-scale similarities in stochastic neighbour
 embedding: Reducing dimensionality while preserving both local and
 global structure. *Neurocomputing*, *169*, 246-261.
+
+## Examples
+
+``` r
+set.seed(42)
+globe <- sphere(500)
+with(globe, plot(x, y, col = color, pch = 16, asp = 1))
+```

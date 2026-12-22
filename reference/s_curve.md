@@ -55,3 +55,11 @@ Buitinck, L., Louppe, G., Blondel, M., Pedregosa, F., Mueller, A.,
 Grisel, O., ... & Varoquaux, G. (2013). API design for machine learning
 software: experiences from the scikit-learn project. *arXiv preprint*
 *arXiv:1309.0238*.
+
+## Examples
+
+``` r
+set.seed(42)
+curve <- s_curve(500, noise = 0.05)
+with(curve, plot(x, z, col = color, pch = 16, asp = 1))
+```

@@ -12,7 +12,7 @@ circle_data(n)
 
 - n:
 
-  Number of points per side.
+  Number of points around the circle.
 
 ## Value
 
