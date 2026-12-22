@@ -14,6 +14,7 @@ The site is written to `docs/`. To serve the existing output locally, install
 the optional `nanonext` package and run `pkgdown::preview_site()`. Stop the
 server with `pkgdown::stop_preview()`.
 
-The package is not on CRAN, so the site uses pkgdown's unreleased development
-mode and has one version. CI builds the site with read-only permissions, then
-publishes the build artifact to the `gh-pages` branch.
+The site uses pkgdown's release mode, with one set of pages at the site
+root. Pushes to `master` and published GitHub releases both update it.
+CI builds the site with read-only permissions, then publishes the build
+artifact to the `gh-pages` branch.

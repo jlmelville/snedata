@@ -9,7 +9,7 @@ template:
     danger: "#A6081A"
 
 development:
-  mode: unreleased
+  mode: release
 
 llm-docs: true
 

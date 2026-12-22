@@ -31,10 +31,21 @@ notes, and longer examples.
 
 ## Install
 
+To install version 0.1.0 from GitHub, use the release tag.
+
 ```R
-install.packages("pak")
+install.packages("pak") # if needed
+pak::pak("jlmelville/snedata@v0.1.0")
+```
+
+Omit the tag to get the latest development version.
+
+```R
 pak::pak("jlmelville/snedata")
 ```
+
+The Isomap and COIL examples below also need `R.matlab` and `png`,
+respectively. You can install both with `pak::pak(c("R.matlab", "png"))`.
 
 ## Documentation
 
