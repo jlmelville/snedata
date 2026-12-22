@@ -171,7 +171,7 @@ show_coil_object <- function(df, object, pose) {
     )
   }
 
-  show_img(img_data)
+  draw_raster(img_data, interpolate = FALSE)
 }
 
 coil_url <- function(...) {
@@ -183,11 +183,10 @@ download_coil <- function(
   file = NULL,
   cleanup = TRUE,
   verbose = FALSE,
-  as = c("data.frame", "list"),
+  as = "data.frame",
   timeout = 1800
 ) {
   stop_if_not_installed("png")
-  as <- image_result_as(as)
   paths <- setup_coil_download_paths(url = spec$url, file = file)
   if (cleanup) {
     on.exit(
@@ -217,8 +216,7 @@ download_coil <- function(
     exdir = paths$exdir,
     verbose = verbose,
     as = as,
-    spec = spec,
-    complete = TRUE
+    spec = spec
   )
 }
 
@@ -248,27 +246,7 @@ setup_coil_download_paths <- function(url, file = NULL) {
   )
 }
 
-read_coil_zip <- function(
-  zipfile,
-  exdir = NULL,
-  cleanup = FALSE,
-  verbose = FALSE,
-  as = c("data.frame", "list"),
-  spec = NULL,
-  complete = FALSE
-) {
-  as <- image_result_as(as)
-  owns_exdir <- is.null(exdir)
-  if (owns_exdir) {
-    exdir <- tempfile("coil-unzip-")
-    if (!dir.create(exdir)) {
-      stop("Cannot create extraction directory: ", exdir, call. = FALSE)
-    }
-  }
-  if (cleanup && owns_exdir) {
-    on.exit(cleanup_owned_path(exdir, verbose, recursive = TRUE), add = TRUE)
-  }
-
+read_coil_zip <- function(zipfile, exdir, spec, verbose, as) {
   if (!dir.exists(exdir) && !dir.create(exdir, recursive = TRUE)) {
     stop("Cannot create extraction directory: ", exdir, call. = FALSE)
   }
@@ -284,63 +262,23 @@ read_coil_zip <- function(
   )
   utils::unzip(zipfile, exdir = exdir)
 
-  read_coil_dir(
-    exdir,
-    recursive = TRUE,
-    verbose = verbose,
-    as = as,
-    spec = spec,
-    complete = complete
-  )
+  read_coil_dir(exdir, spec, verbose = verbose, as = as)
 }
 
-read_coil_dir <- function(
-  dir,
-  recursive = FALSE,
-  verbose = FALSE,
-  as = c("data.frame", "list"),
-  pixel_names = NULL,
-  spec = NULL,
-  complete = FALSE
-) {
-  as <- image_result_as(as)
-  if (!dir.exists(dir)) {
-    stop("Directory does not exist: ", dir, call. = FALSE)
-  }
-
+read_coil_dir <- function(dir, spec, verbose = FALSE, as = "data.frame") {
   files <- list.files(
     dir,
     full.names = TRUE,
-    recursive = recursive,
+    recursive = TRUE,
     pattern = "\\.png$",
     ignore.case = TRUE
   )
-  read_coil_files(
-    files,
-    verbose = verbose,
-    as = as,
-    pixel_names = pixel_names,
-    spec = spec,
-    complete = complete
-  )
-}
-
-read_coil_files <- function(
-  files,
-  verbose = FALSE,
-  as = c("data.frame", "list"),
-  pixel_names = NULL,
-  spec = NULL,
-  complete = FALSE
-) {
-  as <- image_result_as(as)
   if (length(files) == 0) {
     stop("No PNG files found", call. = FALSE)
   }
-  stop_if_not_installed("png")
 
   metadata <- coil_file_metadata(files, spec = spec)
-  validate_coil_metadata(metadata, spec = spec, complete = complete)
+  validate_coil_metadata(metadata, spec)
   metadata <- metadata[order(metadata$object, metadata$pose), , drop = FALSE]
   files <- metadata$file
 
@@ -362,30 +300,14 @@ read_coil_files <- function(
     images,
     objects = metadata$object,
     poses = metadata$pose,
-    pixel_names = if (is.null(pixel_names)) {
-      if (is.null(spec)) NULL else spec$pixel_names()
-    } else {
-      pixel_names
-    },
-    label_levels = if (is.null(spec)) NULL else spec$object_range,
-    image_dim = if (is.null(spec)) NULL else spec$dim,
-    channel_order = if (is.null(spec) || length(spec$dim) == 2L) {
-      "gray"
-    } else {
-      c("red", "green", "blue")
-    },
-    source = list(
-      dataset = if (is.null(spec)) "COIL" else spec$name,
-      url = if (is.null(spec)) coil_base_url else spec$url
-    ),
+    spec = spec,
     as = as
   )
 }
 
-read_coil_png <- function(file, spec = NULL) {
-  stop_if_not_installed("png")
+read_coil_png <- function(file, spec) {
   img <- png::readPNG(file)
-  if (!is.null(spec) && !identical(unname(dim(img)), unname(spec$dim))) {
+  if (!identical(unname(dim(img)), unname(spec$dim))) {
     stop(
       "Expected ",
       spec$name,
@@ -405,52 +327,24 @@ format_coil_result <- function(
   images,
   objects,
   poses,
-  pixel_names = NULL,
-  label_levels = NULL,
-  as = c("data.frame", "list"),
-  image_dim = NULL,
-  channel_order = NULL,
-  source = list(dataset = "COIL", url = coil_base_url)
+  spec,
+  as = "data.frame"
 ) {
-  as <- image_result_as(as)
   if (nrow(images) != length(objects) || length(objects) != length(poses)) {
     stop("Image, object, and pose counts must match", call. = FALSE)
   }
 
-  if (is.null(pixel_names)) {
-    pixel_names <- paste0("px", seq_len(ncol(images)))
-  }
-  if (length(pixel_names) != ncol(images)) {
-    stop("Pixel name count must match image column count", call. = FALSE)
-  }
-  if (is.null(label_levels)) {
-    label_levels <- sort(unique(objects))
-  }
-
   ids <- coil_row_name(objects, poses)
-  labels <- factor(objects, levels = label_levels)
-
-  colnames(images) <- pixel_names
+  labels <- factor(objects, levels = spec$object_range)
+  colnames(images) <- spec$pixel_names()
   rownames(images) <- ids
 
-  if (is.null(image_dim)) {
-    image_dim <- if (ncol(images) == coil100_n_pixels()) {
-      c(height = 128L, width = 128L, channels = 3L)
-    } else if (ncol(images) == coil20_n_pixels()) {
-      c(height = 128L, width = 128L, channels = 1L)
-    } else {
-      c(height = 1L, width = ncol(images), channels = 1L)
-    }
-  }
+  image_dim <- spec$dim
   if (length(image_dim) == 2L) {
     image_dim <- c(image_dim, channels = 1L)
-  }
-  if (is.null(channel_order)) {
-    channel_order <- if (length(image_dim) >= 3L && image_dim[[3]] == 3L) {
-      c("red", "green", "blue")
-    } else {
-      "gray"
-    }
+    channel_order <- "gray"
+  } else {
+    channel_order <- c("red", "green", "blue")
   }
   result <- new_image_result(
     images,
@@ -462,7 +356,7 @@ format_coil_result <- function(
     ),
     image_dim = image_dim,
     channel_order = channel_order,
-    source = source
+    source = list(dataset = spec$name, url = spec$url)
   )
   if (as == "list") {
     return(result)
@@ -474,7 +368,7 @@ format_coil_result <- function(
   df
 }
 
-coil_file_metadata <- function(files, spec = NULL) {
+coil_file_metadata <- function(files, spec) {
   parsed <- lapply(files, parse_coil_filename, spec = spec)
   data.frame(
     file = files,
@@ -484,7 +378,7 @@ coil_file_metadata <- function(files, spec = NULL) {
   )
 }
 
-parse_coil_filename <- function(file, spec = NULL) {
+parse_coil_filename <- function(file, spec) {
   match <- regmatches(
     basename(file),
     regexec("^obj([0-9]+)__([0-9]+)\\.png$", basename(file), ignore.case = TRUE)
@@ -502,10 +396,8 @@ parse_coil_filename <- function(file, spec = NULL) {
     object = as.integer(match[2]),
     pose = as.integer(match[3])
   )
-  if (!is.null(spec)) {
-    validate_coil_id(parsed$object, spec$object_range, "object", basename(file))
-    validate_coil_id(parsed$pose, spec$pose_range, "pose", basename(file))
-  }
+  validate_coil_id(parsed$object, spec$object_range, "object", basename(file))
+  validate_coil_id(parsed$pose, spec$pose_range, "pose", basename(file))
   parsed
 }
 
@@ -527,7 +419,7 @@ validate_coil_id <- function(id, valid, field, file) {
   }
 }
 
-validate_coil_metadata <- function(metadata, spec = NULL, complete = FALSE) {
+validate_coil_metadata <- function(metadata, spec) {
   ids <- coil_row_name(metadata$object, metadata$pose)
   duplicated_ids <- unique(ids[duplicated(ids)])
   if (length(duplicated_ids) > 0) {
@@ -538,30 +430,28 @@ validate_coil_metadata <- function(metadata, spec = NULL, complete = FALSE) {
     )
   }
 
-  if (!is.null(spec) && complete) {
-    expected <- expand.grid(
-      object = spec$object_range,
-      pose = spec$pose_range,
-      KEEP.OUT.ATTRS = FALSE
+  expected <- expand.grid(
+    object = spec$object_range,
+    pose = spec$pose_range,
+    KEEP.OUT.ATTRS = FALSE
+  )
+  expected_ids <- coil_row_name(expected$object, expected$pose)
+  missing <- setdiff(expected_ids, ids)
+  extra <- setdiff(ids, expected_ids)
+  if (length(missing) > 0 || length(extra) > 0) {
+    stop(
+      spec$name,
+      " dataset must contain exactly ",
+      length(expected_ids),
+      " images; found ",
+      nrow(metadata),
+      ". Missing ",
+      length(missing),
+      " and unexpected ",
+      length(extra),
+      " object/pose ids.",
+      call. = FALSE
     )
-    expected_ids <- coil_row_name(expected$object, expected$pose)
-    missing <- setdiff(expected_ids, ids)
-    extra <- setdiff(ids, expected_ids)
-    if (length(missing) > 0 || length(extra) > 0) {
-      stop(
-        spec$name,
-        " dataset must contain exactly ",
-        length(expected_ids),
-        " images; found ",
-        nrow(metadata),
-        ". Missing ",
-        length(missing),
-        " and unexpected ",
-        length(extra),
-        " object/pose ids.",
-        call. = FALSE
-      )
-    }
   }
 
   invisible(metadata)
@@ -711,18 +601,6 @@ stop_missing_coil_object_pose <- function(name, n_features) {
   }
 
   stop(message, call. = FALSE)
-}
-
-show_img <- function(img, x1 = 100, x2 = 250, y1 = 300, y2 = 450) {
-  graphics::plot(
-    c(x1, x2),
-    c(y1, y2),
-    type = "n",
-    xlab = "",
-    ylab = "",
-    axes = FALSE
-  )
-  graphics::rasterImage(img, x1, y1, x2, y2, interpolate = FALSE)
 }
 
 add_zip_extension <- function(file) {

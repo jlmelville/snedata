@@ -120,12 +120,7 @@ download_twenty_newsgroups <- function(
     on.exit(cleanup_owned_path(workdir, verbose, recursive = TRUE), add = TRUE)
   }
 
-  download_twenty_newsgroups_data(
-    workdir,
-    verbose,
-    timeout = timeout,
-    cleanup = FALSE
-  )
+  download_twenty_newsgroups_data(workdir, verbose, timeout)
   result <- read_newsgroups_data(workdir, subset, verbose)
   validate_newsgroups_dataset(result, subset)
   result
@@ -167,32 +162,13 @@ newsgroup_levels <- c(
   "talk.religion.misc"
 )
 
-download_twenty_newsgroups_data <- function(
-  tmpdir = NULL,
-  verbose = FALSE,
-  url = newsgroups_url,
-  timeout = 1800,
-  cleanup = TRUE
-) {
-  if (is.null(tmpdir)) {
-    tmpdir <- tempdir()
-  }
-  if (!dir.exists(tmpdir)) {
-    dir.create(tmpdir, recursive = TRUE)
-  }
-
-  tarfile <- tempfile("20news-bydate-", fileext = ".tar.gz", tmpdir = tmpdir)
-  if (cleanup) {
-    on.exit(cleanup_owned_path(tarfile, verbose = verbose), add = TRUE)
-  }
-
-  download_asset(url, tarfile, verbose = verbose, timeout = timeout)
-  if (identical(url, newsgroups_url)) {
-    verify_newsgroups_archive(tarfile)
-  }
+download_twenty_newsgroups_data <- function(workdir, verbose, timeout) {
+  tarfile <- tempfile("20news-bydate-", fileext = ".tar.gz", tmpdir = workdir)
+  download_asset(newsgroups_url, tarfile, verbose = verbose, timeout = timeout)
+  verify_newsgroups_archive(tarfile)
   extract_tar_safely(
     tarfile,
-    tmpdir,
+    workdir,
     asset = "20 Newsgroups archive",
     validate_layout = validate_newsgroups_archive_layout
   )

@@ -229,3 +229,17 @@ image_result_meta <- function(x) {
   }
   NULL
 }
+
+draw_raster <- function(img, interpolate) {
+  x <- c(100, 250)
+  y <- c(300, 450)
+  graphics::plot(
+    x,
+    y,
+    type = "n",
+    xlab = "",
+    ylab = "",
+    axes = FALSE
+  )
+  graphics::rasterImage(img, x[1], y[1], x[2], y[2], interpolate = interpolate)
+}

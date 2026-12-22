@@ -28,11 +28,14 @@ make_png_zip <- function(zipfile, files = "obj1__0.png") {
 }
 
 test_that("COIL filename parser reads object and pose ids", {
-  parsed <- parse_coil_filename("obj5__150.png")
+  parsed <- parse_coil_filename("obj5__150.png", coil100_spec())
 
   expect_equal(parsed$object, 5L)
   expect_equal(parsed$pose, 150L)
-  expect_error(parse_coil_filename("not-a-coil-file.png"), "must match")
+  expect_error(
+    parse_coil_filename("not-a-coil-file.png", coil20_spec()),
+    "must match"
+  )
   expect_error(parse_coil_filename("obj0__0.png", coil20_spec()), "Invalid")
   expect_error(parse_coil_filename("obj1__72.png", coil20_spec()), "Invalid")
   expect_error(parse_coil_filename("obj1__4.png", coil100_spec()), "Invalid")
@@ -87,10 +90,7 @@ test_that("COIL specifications produce canonical dimensions in both formats", {
         images,
         objects = 1L,
         poses = 0L,
-        pixel_names = case$spec$pixel_names(),
-        label_levels = case$spec$object_range,
-        image_dim = case$spec$dim,
-        channel_order = case$channel_order,
+        spec = case$spec,
         as = output
       )
 
@@ -128,26 +128,20 @@ test_that("PNG shape checks ignore names on specification dimensions", {
   }
 })
 
+mini_coil_spec <- function(spec) {
+  spec$dim[1:2] <- 2L
+  spec$object_range <- 1L
+  spec$pose_range <- 0L
+  pixel_names <- spec$pixel_names
+  spec$pixel_names <- function() pixel_names(width = 2L, height = 2L)
+  spec
+}
+
 test_that("complete miniature COIL specifications reach result formatting", {
   skip_if_not_installed("png")
 
-  gray_spec <- coil20_spec()
-  gray_spec$name <- "Mini COIL-20"
-  gray_spec$dim <- c(height = 2L, width = 2L)
-  gray_spec$object_range <- 1L
-  gray_spec$pose_range <- 0L
-  gray_spec$pixel_names <- function() {
-    coil20_pixel_names(width = 2L, height = 2L)
-  }
-
-  rgb_spec <- coil100_spec()
-  rgb_spec$name <- "Mini COIL-100"
-  rgb_spec$dim <- c(height = 2L, width = 2L, channels = 3L)
-  rgb_spec$object_range <- 1L
-  rgb_spec$pose_range <- 0L
-  rgb_spec$pixel_names <- function() {
-    coil100_pixel_names(width = 2L, height = 2L)
-  }
+  gray_spec <- mini_coil_spec(coil20_spec())
+  rgb_spec <- mini_coil_spec(coil100_spec())
 
   cases <- list(
     list(
@@ -170,14 +164,12 @@ test_that("complete miniature COIL specifications reach result formatting", {
     canonical <- read_coil_dir(
       dir,
       as = "list",
-      spec = case$spec,
-      complete = TRUE
+      spec = case$spec
     )
     legacy <- read_coil_dir(
       dir,
       as = "data.frame",
-      spec = case$spec,
-      complete = TRUE
+      spec = case$spec
     )
 
     expect_identical(canonical$image_dim, case$image_dim)
@@ -194,27 +186,22 @@ test_that("read_coil_dir returns sorted data frames and canonical lists", {
 
   tmpdir <- tempfile()
   dir.create(tmpdir)
-  write_gray_png(file.path(tmpdir, "obj2__1.png"), values = c(1, 0.5, 0.25, 0))
-  write_gray_png(file.path(tmpdir, "obj1__0.png"), values = c(0, 0.25, 0.5, 1))
-
-  df <- read_coil_dir(
-    tmpdir,
-    pixel_names = coil20_pixel_names(width = 2, height = 2)
-  )
-  mat <- read_coil_dir(
-    tmpdir,
-    as = "list",
-    pixel_names = coil20_pixel_names(width = 2, height = 2)
-  )
+  write_gray_png(file.path(tmpdir, "obj10__0.png"), values = c(1, 0.5, 0.25, 0))
+  write_gray_png(file.path(tmpdir, "obj2__0.png"), values = c(0, 0.25, 0.5, 1))
+  spec <- mini_coil_spec(coil20_spec())
+  spec$object_range <- c(2L, 10L)
+  df <- read_coil_dir(tmpdir, spec)
+  mat <- read_coil_dir(tmpdir, spec, as = "list")
 
   expect_s3_class(df, "data.frame")
-  expect_equal(rownames(df), c("1_0", "2_1"))
+  expect_equal(rownames(df), c("2_0", "10_0"))
   expect_equal(names(df), c("x1_y1", "x1_y2", "x2_y1", "x2_y2", "Label"))
-  expect_equal(as.character(df$Label), c("1", "2"))
+  expect_equal(as.character(df$Label), c("2", "10"))
   expect_named(mat, c("data", "meta", "image_dim", "channel_order", "source"))
   expect_equal(dim(mat$data), c(2L, 4L))
-  expect_equal(mat$meta$id, c("1_0", "2_1"))
-  expect_equal(as.character(mat$meta$label), c("1", "2"))
+  expect_equal(unname(mat$data[, 1]), c(0, 1))
+  expect_equal(mat$meta$id, c("2_0", "10_0"))
+  expect_equal(as.character(mat$meta$label), c("2", "10"))
 })
 
 test_that("RGB PNGs can be read into documented channel order", {
@@ -224,10 +211,7 @@ test_that("RGB PNGs can be read into documented channel order", {
   dir.create(tmpdir)
   write_rgb_png(file.path(tmpdir, "obj1__0.png"))
 
-  df <- read_coil_dir(
-    tmpdir,
-    pixel_names = coil100_pixel_names(width = 2, height = 2)
-  )
+  df <- read_coil_dir(tmpdir, mini_coil_spec(coil100_spec()))
 
   expect_equal(names(df)[1:12], coil100_pixel_names(width = 2, height = 2))
   expect_equal(rownames(df), "1_0")
@@ -239,14 +223,14 @@ test_that("COIL readers report missing files, duplicate ids, and wrong shapes", 
 
   tmpdir <- tempfile()
   dir.create(tmpdir)
-  expect_error(read_coil_dir(tmpdir), "No PNG files")
+  expect_error(read_coil_dir(tmpdir, coil20_spec()), "No PNG files")
 
   nested <- file.path(tmpdir, "nested")
   dir.create(nested)
   write_gray_png(file.path(tmpdir, "obj1__0.png"), size = 128)
   write_gray_png(file.path(nested, "obj1__0.png"), size = 128)
   expect_error(
-    read_coil_dir(tmpdir, recursive = TRUE, spec = coil20_spec()),
+    read_coil_dir(tmpdir, coil20_spec()),
     "Duplicate COIL"
   )
 
@@ -254,7 +238,7 @@ test_that("COIL readers report missing files, duplicate ids, and wrong shapes", 
   dir.create(wrong_shape)
   write_gray_png(file.path(wrong_shape, "obj1__0.png"), size = 2)
   expect_error(
-    read_coil_dir(wrong_shape, spec = coil20_spec()),
+    read_coil_png(file.path(wrong_shape, "obj1__0.png"), coil20_spec()),
     "Expected COIL-20 image"
   )
 })
@@ -265,13 +249,12 @@ test_that("complete COIL dataset validation is enforced at dataset layer", {
     object = 1L,
     pose = 0L
   )
-  expect_silent(validate_coil_metadata(metadata, spec = coil20_spec()))
   expect_error(
-    validate_coil_metadata(metadata, spec = coil20_spec(), complete = TRUE),
+    validate_coil_metadata(metadata, spec = coil20_spec()),
     "exactly 1440 images"
   )
   expect_error(
-    validate_coil_metadata(metadata, spec = coil100_spec(), complete = TRUE),
+    validate_coil_metadata(metadata, spec = coil100_spec()),
     "exactly 7200 images"
   )
 })
@@ -310,29 +293,19 @@ test_that("download_coil cleans an explicit destination file after reader errors
   expect_false(any(grepl("^coil-extract-", basename(extract_dirs))))
 })
 
-test_that("read_coil_zip does not clean caller-supplied extraction directories", {
-  exdir <- tempfile()
-  dir.create(exdir)
-
-  expect_error(read_coil_zip(tempfile(), exdir = exdir, cleanup = TRUE))
-  expect_true(dir.exists(exdir))
-})
-
 test_that("show_coil_object plots data frames and matrix-list results", {
   images <- matrix(seq(0, 1, length.out = 128 * 128), nrow = 1)
   df <- format_coil_result(
     images,
     objects = 1L,
     poses = 0L,
-    pixel_names = coil20_pixel_names(),
-    label_levels = 1:20
+    spec = coil20_spec()
   )
   mat <- format_coil_result(
     images,
     objects = 1L,
     poses = 0L,
-    pixel_names = coil20_pixel_names(),
-    label_levels = 1:20,
+    spec = coil20_spec(),
     as = "list"
   )
 
@@ -351,8 +324,7 @@ test_that("COIL data-frame viewers select named pixels without labels", {
     images,
     objects = 1L,
     poses = 0L,
-    pixel_names = coil20_pixel_names(),
-    label_levels = 1:20
+    spec = coil20_spec()
   )
   df$Source <- "legacy metadata"
   df <- df[c("Label", "Source", coil20_pixel_names())]
@@ -375,8 +347,7 @@ test_that("show_coil_object explains COIL-100 poses are angles", {
     images,
     objects = 1L,
     poses = 0L,
-    pixel_names = coil100_pixel_names(),
-    label_levels = 1:100
+    spec = coil100_spec()
   )
 
   path <- tempfile(fileext = ".pdf")
@@ -387,17 +358,6 @@ test_that("show_coil_object explains COIL-100 poses are angles", {
   expect_error(
     show_coil_object(df, object = 1, pose = 1),
     "COIL-100 uses viewing angles"
-  )
-})
-
-test_that("PNG dependency guard is at the low-level reader path", {
-  with_mocked_bindings(
-    is_installed = function(pkgname) FALSE,
-    expect_error(
-      read_coil_png("unused.png"),
-      "Please install the 'png' package"
-    ),
-    .package = "snedata"
   )
 })
 

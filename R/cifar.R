@@ -333,7 +333,14 @@ validate_cifar_dataset <- function(images, labels, split) {
 show_cifar <- function(df, n, interpolate = FALSE) {
   data <- image_result_data(df)
   validate_image_index(n, nrow(data))
-  show_cifarv(as.numeric(data[n, 1:3072]), interpolate = interpolate)
+  v <- as.numeric(data[n, 1:3072])
+  img <- grDevices::rgb(
+    v[1:1024],
+    v[1025:2048],
+    v[2049:3072],
+    maxColorValue = 255
+  )
+  draw_raster(t(matrix(img, 32, 32)), interpolate = interpolate)
 }
 
 read_cifar_bin <- function(
@@ -388,30 +395,4 @@ read_cifar_bin <- function(
     images = images,
     labels = labels
   )
-}
-
-show_cifarv <- function(
-  v,
-  x1 = 100,
-  x2 = 250,
-  y1 = 300,
-  y2 = 450,
-  interpolate = FALSE
-) {
-  r <- v[1:1024]
-  g <- v[1025:2048]
-  b <- v[2049:3072]
-
-  img <- grDevices::rgb(r, g, b, maxColorValue = 255)
-  dim(img) <- c(32, 32)
-
-  graphics::plot(
-    c(x1, x2),
-    c(y1, y2),
-    type = "n",
-    xlab = "",
-    ylab = "",
-    axes = FALSE
-  )
-  graphics::rasterImage(t(img), x1, y1, x2, y2, interpolate = interpolate)
 }

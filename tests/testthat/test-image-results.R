@@ -42,11 +42,11 @@ test_that("canonical image results share metadata, dimensions, and row order", {
     source = list(dataset = "Small NORB", url = "local")
   )
   coil <- format_coil_result(
-    matrix(1:4, nrow = 1),
+    matrix(seq_len(128L * 128L), nrow = 1),
     objects = 2L,
     poses = 10L,
-    as = "list",
-    source = list(dataset = "COIL", url = "local")
+    spec = coil20_spec(),
+    as = "list"
   )
 
   for (result in list(mnist, cifar, norb, coil)) {
@@ -285,7 +285,7 @@ test_that("image viewers dispatch over legacy data frames and canonical lists", 
     "testing"
   )
   coil_data <- matrix(seq(0, 1, length.out = 128L * 128L), nrow = 1)
-  coil <- format_coil_result(coil_data, 1L, 0L, as = "list")
+  coil <- format_coil_result(coil_data, 1L, 0L, coil20_spec(), as = "list")
 
   path <- tempfile(fileext = ".pdf")
   grDevices::pdf(path)

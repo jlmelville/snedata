@@ -98,7 +98,9 @@ test_that("MNIST preserves asymmetric pixels in both result formats", {
 test_that("CIFAR preserves channel order and asymmetric pixel positions", {
   observed <- NULL
   local_mocked_bindings(
-    rasterImage = function(image, ...) observed <<- image,
+    rasterImage = function(image, ..., interpolate) {
+      observed <<- list(image = image, interpolate = interpolate)
+    },
     .package = "graphics"
   )
   path <- tempfile(fileext = ".pdf")
@@ -118,8 +120,11 @@ test_that("CIFAR preserves channel order and asymmetric pixel positions", {
   expected[2L, 1L] <- "#0000FF"
   canonical <- snedata:::format_cifar_result(pixels, 0L, as = "list")
   for (df in list(as.data.frame(pixels), canonical)) {
-    show_cifar(df, 1L)
-    expect_identical(observed, expected)
+    for (smooth in c(FALSE, TRUE)) {
+      show_cifar(df, 1L, interpolate = smooth)
+      expect_identical(observed$image, expected)
+      expect_identical(observed$interpolate, smooth)
+    }
   }
 })
 

@@ -1352,7 +1352,7 @@ test_that("NORB downloader assembles requested splits from local fixtures", {
   expect_equal(as.matrix(all_df[, 1:18432]), all$data)
 })
 
-test_that("20 Newsgroups downloader extracts a local tarball and removes it", {
+test_that("20 Newsgroups reports progress and respects requested cleanup", {
   source_root <- tempfile()
   train_dir <- file.path(source_root, "20news-bydate-train", "alt.atheism")
   test_dir <- file.path(source_root, "20news-bydate-test", "alt.atheism")
@@ -1371,26 +1371,35 @@ test_that("20 Newsgroups downloader extracts a local tarball and removes it", {
     tar = "internal"
   )
 
-  outdir <- tempfile()
-  dir.create(outdir)
-  snedata:::download_twenty_newsgroups_data(
-    outdir,
-    url = paste0("file://", normalizePath(tarball, winslash = "/"))
+  validate <- snedata:::validate_newsgroups_dataset
+  local_mocked_bindings(
+    download_asset = function(url, destfile, ...) file.copy(tarball, destfile),
+    verify_newsgroups_archive = function(path) NULL,
+    validate_newsgroups_dataset = function(data, subset) {
+      validate(data, subset, c(train = 1L, test = 1L), "alt.atheism")
+    },
+    .package = "snedata"
   )
-
-  expect_true(file.exists(file.path(
-    outdir,
-    "20news-bydate-train",
-    "alt.atheism",
-    "1"
-  )))
-  expect_true(file.exists(file.path(
-    outdir,
-    "20news-bydate-test",
-    "alt.atheism",
-    "2"
-  )))
-  expect_length(list.files(outdir, pattern = "\\.tar\\.gz$"), 0)
+  parent <- tempfile()
+  dir.create(parent)
+  on.exit(unlink(parent, recursive = TRUE), add = TRUE)
+  expect_silent(x <- download_twenty_newsgroups(tmpdir = parent))
+  expect_length(list.files(parent), 0L)
+  progress <- utils::capture.output(
+    y <- download_twenty_newsgroups(
+      tmpdir = parent,
+      verbose = TRUE,
+      cleanup = FALSE
+    ),
+    type = "message"
+  )
+  expect_match(progress[1], "Fetching subset: train")
+  expect_identical(x, y)
+  expect_identical(x$FileId, c("1", "2"))
+  expect_length(
+    list.files(parent, pattern = "[.]tar[.]gz$", recursive = TRUE),
+    1L
+  )
 })
 
 test_that("MNIST checks known counts and dimensions before reading pixels", {

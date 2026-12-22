@@ -590,24 +590,9 @@ assert_binary_eof <- function(con, asset, header = NULL) {
   }
 }
 
-stime <- function() {
-  format(Sys.time(), "%T")
-}
-
-tsmessage <- function(
-  ...,
-  verbose = FALSE,
-  domain = NULL,
-  appendLF = TRUE,
-  force = FALSE,
-  time_stamp = TRUE
-) {
-  if (force || verbose) {
-    msg <- ""
-    if (time_stamp) {
-      msg <- paste0(stime(), " ")
-    }
-    message(msg, ..., domain = domain, appendLF = appendLF)
+tsmessage <- function(..., verbose = FALSE) {
+  if (verbose) {
+    message(format(Sys.time(), "%T"), " ", ...)
     utils::flush.console()
   }
 }
