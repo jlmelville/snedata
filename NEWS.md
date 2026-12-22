@@ -1,3 +1,38 @@
+# snedata 0.1.0
+
+## Highlights
+
+- How well did your embedding unroll the Swiss roll? With
+  `roll <- swiss_roll(as = "list")`, give your method `roll$data` and
+  compare the result with the flat sheet in `roll$intrinsic`.
+  `s_curve()` and `s_curve_hole()` also return intrinsic coordinates
+  with `as = "list"`.
+- Try the examples from *How to Use t-SNE Effectively*. For instance,
+  with `x <- two_clusters_data(50, as = "list")`, `x$meta$cluster` tells
+  you which Gaussian generated each point, even if the clusters overlap.
+- Download images from MNIST or CIFAR-10, or try 20 Newsgroups for text.
+  With `download_mnist(as = "list")` you can use `subset_images()` to
+  select just the threes and eights, keeping the labels with the pixels.
+  Use `show_mnist_digit()` to see an individual digit.
+- The [datasets guide](https://jlmelville.github.io/snedata/articles/datasets.html)
+  compares dataset sizes, lists optional packages and shows how to use
+  the results.
+
+## Updating from a development version
+
+- If you used `as = "matrix"` in 0.0.0.9002, use `as = "list"` and
+  extract the matrix with `x$data`, where `x` is the returned list.
+- Image lists now have class `snedata_image` and print a short summary.
+  You can still use `x$data` and `x$meta` in older saved lists. To use
+  `subset_images()` with those datasets, download them again with
+  `as = "list"`. As before, `x[1]` selects the first list component.
+- The Distill circles, trefoil, orthogonal steps, random walks and random
+  jumps use the original color scale. If you recreate a plot with the
+  same seed, the colors can change but the coordinates stay the same.
+- `random_circle_cluster_data()` and `download_twenty_newsgroups()` now
+  use consecutive row names. Use `Id` to match Newsgroups documents
+  across subsets.
+
 # snedata 0.0.0.9005
 
 *December 22 2026*
@@ -105,7 +140,7 @@
 
 # snedata 0.0.0.9002
 
-*July 2 2026*: Version 0.0.9002 is released, featuring:
+*July 2 2026*
 
 - a lot of tidying up, especially around cleaning up temp files and network connections.
 - instead of a dataframe, for some larger datasets, you can now return a list containing the matrix
