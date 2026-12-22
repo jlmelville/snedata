@@ -42,7 +42,7 @@ df <- subset_clusters_data(n = 50, dim = 2)
 df <- subset_clusters_data(n = 50, dim = 10, big_sdev = 2)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:

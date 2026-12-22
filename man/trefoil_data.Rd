@@ -26,7 +26,7 @@ generate the knot coordinates to a rainbow color scheme.
 df <- trefoil_data(n = 50)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:

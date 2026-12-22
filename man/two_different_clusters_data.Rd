@@ -43,7 +43,7 @@ cluster they belong to.
 df <- two_different_clusters_data(n = 50, dim = 2, scale = 5)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:

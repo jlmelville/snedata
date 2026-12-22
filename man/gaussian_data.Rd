@@ -30,7 +30,7 @@ dimension.
 df <- gaussian_data(n = 50, dim = 2)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:

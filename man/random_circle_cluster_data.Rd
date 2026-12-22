@@ -33,7 +33,7 @@ takes its color from the angle of its center.
 df <- random_circle_cluster_data(n = 50)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:

@@ -60,7 +60,7 @@
 #' [show_norb_object()] function.
 #'
 #' For more information see
-#' <https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/>.
+#' <https://cs.nyu.edu/~yann/data/norb-v1.0-small/>.
 #'
 #' @param base_url Base URL that the files are located at.
 #' @param verbose If `TRUE`, then download progress will be logged as a
@@ -98,14 +98,14 @@
 #' }
 #' @references
 #' The Small NORB Dataset, v1.0
-#' <https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/>
+#' <https://cs.nyu.edu/~yann/data/norb-v1.0-small/>
 #'
 #' LeCun, Y., Huang, F. J., & Bottou, L. (2004, June).
 #' Learning methods for generic object recognition with invariance to pose and lighting.
 #' In *IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR) 2004*
 #' (pp. 97-104).
 #' IEEE.
-#' <http://doi.ieeecomputersociety.org/10.1109/CVPR.2004.144>
+#' \doi{10.1109/CVPR.2004.1315150}
 #' @export
 download_norb_small <- function(
   base_url = "https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/",

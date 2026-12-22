@@ -145,8 +145,8 @@ spheres nested inside a larger sphere, as used in the
 
 *June 29 2019*. Added [QMNIST](https://github.com/facebookresearch/qmnist).
 
-*March 6 2019*. Added [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html).
+*March 6 2019*. Added [CIFAR-10](https://cave.cs.toronto.edu/kriz/cifar.html).
 
-*February 23 2019*. Added [Small NORB](https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/).
+*February 23 2019*. Added [Small NORB](https://cs.nyu.edu/~yann/data/norb-v1.0-small/).
 
 *December 14 2018*. Added [Kuzushiji-MNIST](https://github.com/rois-codh/kmnist).

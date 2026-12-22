@@ -19,7 +19,7 @@ mammoth_url <- function(size) {
 #' This dataset is from
 #' [Understanding UMAP](https://pair-code.github.io/understanding-umap/),
 #' based on work originally done by
-#' [Max Noichl](https://github.com/MNoichl/UMAP-examples-mammoth-). It
+#' [Max Noichl](https://github.com/MNoichl/UMAP-examples-mammoth). It
 #' consists of 10,000 points randomly sampled from the 50,000 point data set.
 #'
 #' @format A data frame with 10,000 rows and 3 variables, `X`, `Y`, and `Z`.
@@ -35,7 +35,7 @@ mammoth_url <- function(size) {
 #' @note Requires the [rjson](https://cran.r-project.org/package=rjson)
 #' package to be installed.
 #' @seealso
-#' * Max Noichl's page: <https://github.com/MNoichl/UMAP-examples-mammoth->.
+#' * Max Noichl's page: <https://github.com/MNoichl/UMAP-examples-mammoth>.
 #' * Understanding UMAP: <https://pair-code.github.io/understanding-umap/>.
 #' * The Smithsonian page: <https://3d.si.edu/object/3d/mammuthus-primigenius-blumbach:341c96cd-f967-4540-8ed1-d3fc56d31f12>.
 #' * [download_mammoth50k()] to download the original 50,000 points, from which this dataset was randomly sampled.
@@ -70,7 +70,7 @@ download_mammoth10k <- function(timeout = 1800) {
 #' This dataset is from
 #' [Understanding UMAP](https://pair-code.github.io/understanding-umap/),
 #' based on work originally done by
-#' [Max Noichl](https://github.com/MNoichl/UMAP-examples-mammoth-). 50,000
+#' [Max Noichl](https://github.com/MNoichl/UMAP-examples-mammoth). 50,000
 #' points were down-sampled from the raw data used by Max Noichl.
 #'
 #' @format A data frame with 50,000 rows and 3 variables, `X`, `Y`, and `Z`.
@@ -86,7 +86,7 @@ download_mammoth10k <- function(timeout = 1800) {
 #' @note Requires the [rjson](https://cran.r-project.org/package=rjson)
 #' package to be installed.
 #' @seealso
-#' * Max Noichl's page: <https://github.com/MNoichl/UMAP-examples-mammoth->.
+#' * Max Noichl's page: <https://github.com/MNoichl/UMAP-examples-mammoth>.
 #' * Understanding UMAP: <https://pair-code.github.io/understanding-umap/>.
 #' * The Smithsonian page: <https://3d.si.edu/object/3d/mammuthus-primigenius-blumbach:341c96cd-f967-4540-8ed1-d3fc56d31f12>.
 #' * [download_mammoth10k()] to download a 10,000 point random sub-sample of this data.

@@ -28,7 +28,7 @@ their position in the walk to a rainbow color scheme.
 df <- random_walk(n = 100, dim = 100)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:

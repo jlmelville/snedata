@@ -27,7 +27,7 @@ Points are linearly mapped from their row id to a rainbow color scheme.
 df <- ortho_curve(n = 50)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:

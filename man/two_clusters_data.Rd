@@ -42,7 +42,7 @@ x <- two_clusters_data(n = 50, dim = 2, as = "list")
 tapply(x$data[, 1], x$meta$cluster, mean)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:

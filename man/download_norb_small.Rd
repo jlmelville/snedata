@@ -50,7 +50,7 @@ Items in the dataset can be visualized with the
 \code{\link[=show_norb_object]{show_norb_object()}} function.
 
 For more information see
-\url{https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/}.
+\url{https://cs.nyu.edu/~yann/data/norb-v1.0-small/}.
 }
 \usage{
 download_norb_small(
@@ -125,12 +125,12 @@ text(pca$x[, 1:2],
 }
 \references{
 The Small NORB Dataset, v1.0
-\url{https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/}
+\url{https://cs.nyu.edu/~yann/data/norb-v1.0-small/}
 
 LeCun, Y., Huang, F. J., & Bottou, L. (2004, June).
 Learning methods for generic object recognition with invariance to pose and lighting.
 In \emph{IEEE Computer Society Conference on Computer Vision and Pattern Recognition (CVPR) 2004}
 (pp. 97-104).
 IEEE.
-\url{http://doi.ieeecomputersociety.org/10.1109/CVPR.2004.144}
+\doi{10.1109/CVPR.2004.1315150}
 }

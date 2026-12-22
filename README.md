@@ -20,7 +20,7 @@ in the x-z plane.
 ## Datasets
 
 The package includes simulation datasets, the datasets from
-[How to use t-SNE Effectively](http://distill.pub/2016/misread-tsne/), optional Frey and Olivetti
+[How to use t-SNE Effectively](https://distill.pub/2016/misread-tsne/), optional Frey and Olivetti
 face helpers, MNIST-like datasets, CIFAR-10, Small NORB, mammoth point clouds, 20 Newsgroups,
 COIL object-image datasets, historical Isomap datasets, and a few other examples used in
 dimensionality reduction papers.
@@ -127,4 +127,4 @@ show_coil_object(coil20, object = 5, pose = 4)
 
 ## License
 
-This package is licensed under [the MIT License](http://opensource.org/licenses/MIT).
+This package is licensed under [the MIT License](https://opensource.org/license/mit).

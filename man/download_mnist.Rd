@@ -21,9 +21,6 @@ set, as found in the \code{train-images-idx3-ubyte.gz} file. The remaining
 
 Items in the dataset can be visualized with
 \code{\link[=show_mnist_digit]{show_mnist_digit()}}.
-
-For more information about the original dataset see
-\url{https://yann.lecun.com/exdb/mnist/}.
 }
 \usage{
 download_mnist(
@@ -97,4 +94,9 @@ text(pca$x[, 1:2],
   col = rainbow(length(levels(mnist$Label)))[mnist_r1000$Label]
 )
 }
+}
+\references{
+LeCun, Y., Bottou, L., Bengio, Y., & Haffner, P. (1998).
+Gradient-based learning applied to document recognition.
+\emph{Proceedings of the IEEE}, 86(11), 2278–2324. \doi{10.1109/5.726791}
 }

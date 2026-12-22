@@ -54,9 +54,6 @@ mnist_url <- "https://github.com/fgnt/mnist/raw/refs/heads/master/"
 #' Items in the dataset can be visualized with
 #' [show_mnist_digit()].
 #'
-#' For more information about the original dataset see
-#' <https://yann.lecun.com/exdb/mnist/>.
-#'
 #' @param base_url Base URL that the MNIST files are located at.
 #' @param verbose If `TRUE`, then download progress will be logged as a
 #'   message.
@@ -78,6 +75,10 @@ mnist_url <- "https://github.com/fgnt/mnist/raw/refs/heads/master/"
 #' @return If `as = "data.frame"`, a data frame containing the MNIST
 #'   digits. If `as = "list"`, a canonical image result with an integer
 #'   matrix in `data` and factor digit labels in `meta$label`.
+#' @references
+#' LeCun, Y., Bottou, L., Bengio, Y., & Haffner, P. (1998).
+#' Gradient-based learning applied to document recognition.
+#' *Proceedings of the IEEE*, 86(11), 2278–2324. \doi{10.1109/5.726791}
 #' @note Originally based on a function by Brendan O'Connor.
 #' @examples
 #' \dontrun{

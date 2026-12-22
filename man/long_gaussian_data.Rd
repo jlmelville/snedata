@@ -29,7 +29,7 @@ column has standard deviation 1, the second 1/2, the third 1/3 and so on.
 df <- long_gaussian_data(n = 50, dim = 2)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:

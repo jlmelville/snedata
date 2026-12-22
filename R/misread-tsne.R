@@ -1,5 +1,5 @@
 # simulation data used in "How to Use t-SNE Effectively"
-# http://distill.pub/2016/misread-tsne/
+# https://distill.pub/2016/misread-tsne/
 # https://github.com/distillpub/post--misread-tsne
 
 #' 2D Grid
@@ -16,7 +16,7 @@
 #' @examples
 #' df <- grid_data(n = 10)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 grid_data <- function(n = 10) {
   n <- positive_integer_scalar(n, "n")
@@ -44,7 +44,7 @@ grid_data <- function(n = 10) {
 #' @examples
 #' df <- gaussian_data(n = 50, dim = 2)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 gaussian_data <- function(n, dim, sd = 1, color = NULL) {
   n <- positive_integer_scalar(n, "n")
@@ -76,7 +76,7 @@ gaussian_data <- function(n, dim, sd = 1, color = NULL) {
 #' @examples
 #' df <- long_gaussian_data(n = 50, dim = 2)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 long_gaussian_data <- function(n, dim, color = NULL) {
   df <- gaussian_data(n, dim, color = color)
@@ -125,7 +125,7 @@ theta_to_circle_df <- function(theta, color) {
 #' @examples
 #' df <- circle_data(n = 50)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 circle_data <- function(n) {
   n <- positive_integer_scalar(n, "n")
@@ -147,7 +147,7 @@ circle_data <- function(n) {
 #' @examples
 #' df <- random_circle_data(n = 50)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 random_circle_data <- function(n) {
   n <- positive_integer_scalar(n, "n")
@@ -177,7 +177,7 @@ random_circle_data <- function(n) {
 #' @examples
 #' df <- random_circle_cluster_data(n = 50)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 random_circle_cluster_data <- function(n) {
   n <- positive_integer_scalar(n, "n")
@@ -217,7 +217,7 @@ random_circle_cluster_data <- function(n) {
 #' # Compare the mean of the first coordinate in each cluster
 #' tapply(x$data[, 1], x$meta$cluster, mean)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 two_clusters_data <- function(n, dim = 50, as = c("data.frame", "list")) {
   as <- match.arg(as)
@@ -264,7 +264,7 @@ cluster_result <- function(df, n, as) {
 #' @examples
 #' df <- two_different_clusters_data(n = 50, dim = 2, scale = 5)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 two_different_clusters_data <- function(
   n,
@@ -302,7 +302,7 @@ two_different_clusters_data <- function(
 #' @examples
 #' df <- three_clusters_data(n = 50, dim = 2)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 three_clusters_data <- function(n, dim = 50, as = c("data.frame", "list")) {
   as <- match.arg(as)
@@ -342,7 +342,7 @@ three_clusters_data <- function(n, dim = 50, as = c("data.frame", "list")) {
 #' # the small cluster
 #' df <- subset_clusters_data(n = 50, dim = 10, big_sdev = 2)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 subset_clusters_data <- function(
   n,
@@ -378,7 +378,7 @@ subset_clusters_data <- function(
 #' @examples
 #' df <- simplex_data(n = 50)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 simplex_data <- function(n, noise = 0.5, color = "#003399") {
   n <- positive_integer_scalar(n, "n")
@@ -406,7 +406,7 @@ simplex_data <- function(n, noise = 0.5, color = "#003399") {
 #' @examples
 #' df <- cube_data(n = 50, dim = 3)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 cube_data <- function(n, dim, color = "#003399") {
   n <- positive_integer_scalar(n, "n")
@@ -446,7 +446,7 @@ rotate <- function(df) {
 #' @examples
 #' df <- unlink_data(n = 50)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 unlink_data <- function(n) {
   n <- positive_integer_scalar(n, "n")
@@ -486,7 +486,7 @@ unlink_data <- function(n) {
 #' @examples
 #' df <- link_data(n = 50)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 link_data <- function(n) {
   n <- positive_integer_scalar(n, "n")
@@ -523,7 +523,7 @@ link_data <- function(n) {
 #' @examples
 #' df <- trefoil_data(n = 50)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 trefoil_data <- function(n) {
   n <- positive_integer_scalar(n, "n")
@@ -551,7 +551,7 @@ trefoil_data <- function(n) {
 #' @examples
 #' df <- long_cluster_data(n = 50)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 long_cluster_data <- function(n) {
   n <- positive_integer_scalar(n, "n")
@@ -591,7 +591,7 @@ long_cluster_data <- function(n) {
 #' @examples
 #' df <- ortho_curve(n = 50)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 ortho_curve <- function(n) {
   n <- positive_integer_scalar(n, "n")
@@ -619,7 +619,7 @@ ortho_curve <- function(n) {
 #' @examples
 #' df <- random_walk(n = 100, dim = 100)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 random_walk <- function(n, dim) {
   n <- positive_integer_scalar(n, "n")
@@ -653,7 +653,7 @@ random_walk <- function(n, dim) {
 #' @examples
 #' df <- random_jump(n = 100, dim = 100)
 #' @family distill functions
-#' @references <http://distill.pub/2016/misread-tsne/>
+#' @references <https://distill.pub/2016/misread-tsne/>
 #' @export
 random_jump <- function(n, dim) {
   n <- positive_integer_scalar(n, "n")

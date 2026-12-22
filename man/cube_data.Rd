@@ -28,7 +28,7 @@ of the specified dimension.
 df <- cube_data(n = 50, dim = 3)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:

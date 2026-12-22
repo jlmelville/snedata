@@ -51,7 +51,7 @@ Topological Autoencoders.
 In \emph{Proceedings of the 37th International Conference on Machine Learning (ICML)}
 (pp. 7045–7054). PMLR.
 
-\url{https://michaelmoor.ml/blog/topoae/main/}
+\url{https://proceedings.mlr.press/v119/moor20a.html}
 
 \url{https://github.com/BorgwardtLab/topological-autoencoders}
 }

@@ -33,7 +33,7 @@ skeleton, digitized by
 This dataset is from
 \href{https://pair-code.github.io/understanding-umap/}{Understanding UMAP},
 based on work originally done by
-\href{https://github.com/MNoichl/UMAP-examples-mammoth-}{Max Noichl}. It
+\href{https://github.com/MNoichl/UMAP-examples-mammoth}{Max Noichl}. It
 consists of 10,000 points randomly sampled from the 50,000 point data set.
 }
 \note{
@@ -49,7 +49,7 @@ plot(mammoth$X, mammoth$Z)
 }
 \seealso{
 \itemize{
-\item Max Noichl's page: \url{https://github.com/MNoichl/UMAP-examples-mammoth-}.
+\item Max Noichl's page: \url{https://github.com/MNoichl/UMAP-examples-mammoth}.
 \item Understanding UMAP: \url{https://pair-code.github.io/understanding-umap/}.
 \item The Smithsonian page: \url{https://3d.si.edu/object/3d/mammuthus-primigenius-blumbach:341c96cd-f967-4540-8ed1-d3fc56d31f12}.
 \item \code{\link[=download_mammoth50k]{download_mammoth50k()}} to download the original 50,000 points, from which this dataset was randomly sampled.

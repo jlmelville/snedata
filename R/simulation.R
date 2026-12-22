@@ -433,7 +433,7 @@ dsphere <- function(n = 100, d = 2, r = 1) {
 #' In *Proceedings of the 37th International Conference on Machine Learning (ICML)*
 #' (pp. 7045–7054). PMLR.
 #'
-#' <https://michaelmoor.ml/blog/topoae/main/>
+#' <https://proceedings.mlr.press/v119/moor20a.html>
 #'
 #' <https://github.com/BorgwardtLab/topological-autoencoders>
 #'

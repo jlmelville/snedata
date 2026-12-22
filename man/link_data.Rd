@@ -29,7 +29,7 @@ For the unlinked version, see \code{\link[=unlink_data]{unlink_data()}}.
 df <- link_data(n = 50)
 }
 \references{
-\url{http://distill.pub/2016/misread-tsne/}
+\url{https://distill.pub/2016/misread-tsne/}
 }
 \seealso{
 Other distill functions:
