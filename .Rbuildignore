@@ -9,3 +9,5 @@
 ^codecov\.yml$
 ^pkgdown$
 ^plans$
+^snedata-review-[0-9a-f]+\.md$
+^snedata-sources-[0-9a-f]+\.csv$
