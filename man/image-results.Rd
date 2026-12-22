@@ -2,6 +2,8 @@
 % Please edit documentation in R/image-result.R
 \name{image-results}
 \alias{image-results}
+\alias{snedata_image}
+\alias{print.snedata_image}
 \title{Canonical image-dataset results}
 \description{
 Image downloaders accept \code{as = "list"} to return one shared, shallow
@@ -11,6 +13,12 @@ item or multi-camera observation); \code{meta}, a data frame with matching rows;
 containing the dataset name and acquisition URL.
 }
 \details{
+The list has class \code{snedata_image}. Printing it shows the dataset name,
+matrix dimensions (observations by features), image dimensions, channel
+order, split counts when available, and metadata columns. For a result
+\code{x}, use \code{x$data} to access the pixels and \code{x$meta} for the matching metadata.
+Ordinary list indexing applies, so \code{x[1]} selects the first component.
+
 Metadata names are lower case: \code{label}, \code{description}, \code{split}, \code{id},
 \code{object}, and \code{pose} are used when applicable. Dataset-specific source fields
 remain in \code{meta}. \code{split} records train/test identity explicitly. The legacy

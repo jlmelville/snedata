@@ -80,6 +80,14 @@ test_that("canonical image results share metadata, dimensions, and row order", {
   expect_equal(as.character(norb$meta$description), c("Animal", "Car"))
   expect_equal(coil$meta$id, "2_10")
   expect_equal(coil$meta$pose, 10L)
+
+  rgb <- paste(utils::capture.output(print(cifar)), collapse = "\n")
+  expect_match(rgb, "32 x 32 x 3 (red, green, blue)", fixed = TRUE)
+  stereo <- paste(utils::capture.output(print(norb)), collapse = "\n")
+  expect_match(stereo, "96 x 96 x 2 (camera_left, camera_right)", fixed = TRUE)
+  expect_match(stereo, "2 testing")
+  expect_false(grepl("training", stereo))
+  expect_false(any(grepl("split", utils::capture.output(print(coil)))))
 })
 
 test_that("new_image_result rejects inconsistent canonical objects", {
@@ -249,6 +257,24 @@ test_that("MNIST-family wrappers expose canonical lists from local fixtures", {
     c("training", "training", "testing", "testing")
   )
   expect_equal(kuzushiji$source$dataset, "Kuzushiji-MNIST")
+  expect_s3_class(kuzushiji, "snedata_image")
+  expect_identical(kuzushiji[1], list(data = kuzushiji$data))
+
+  path <- file.path(tmpdir, "images.rds")
+  saveRDS(kuzushiji, path)
+  restored <- readRDS(path)
+  expect_identical(restored, kuzushiji)
+  lines <- utils::capture.output(result <- withVisible(print(restored)))
+  expect_false(result$visible)
+  expect_identical(result$value, kuzushiji)
+  expect_lte(length(lines), 6)
+  output <- paste(lines, collapse = "\n")
+  expect_match(output, "Kuzushiji-MNIST")
+  expect_match(output, "4 x 4")
+  expect_match(output, "2 x 2 (gray)", fixed = TRUE)
+  expect_match(output, "2 training, 2 testing")
+  expect_match(output, "id, split, label")
+
   expect_error(
     download_mnist(image_result_file_base_url(tmpdir), as = "matrix"),
     "should be one of"

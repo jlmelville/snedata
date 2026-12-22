@@ -6,6 +6,12 @@
 #' `image_dim`, named image dimensions; `channel_order`; and `source`, a list
 #' containing the dataset name and acquisition URL.
 #'
+#' The list has class `snedata_image`. Printing it shows the dataset name,
+#' matrix dimensions (observations by features), image dimensions, channel
+#' order, split counts when available, and metadata columns. For a result
+#' `x`, use `x$data` to access the pixels and `x$meta` for the matching metadata.
+#' Ordinary list indexing applies, so `x[1]` selects the first component.
+#'
 #' Metadata names are lower case: `label`, `description`, `split`, `id`,
 #' `object`, and `pose` are used when applicable. Dataset-specific source fields
 #' remain in `meta`. `split` records train/test identity explicitly. The legacy
@@ -13,6 +19,7 @@
 #' historical column names.
 #'
 #' @name image-results
+#' @aliases snedata_image print.snedata_image
 #' @keywords datasets
 NULL
 
@@ -106,13 +113,42 @@ new_image_result <- function(data, meta, image_dim, channel_order, source) {
   }
   validate_image_source(source)
 
-  list(
-    data = data,
-    meta = meta,
-    image_dim = image_dim,
-    channel_order = channel_order,
-    source = source
+  structure(
+    list(
+      data = data,
+      meta = meta,
+      image_dim = image_dim,
+      channel_order = channel_order,
+      source = source
+    ),
+    class = "snedata_image"
   )
+}
+
+#' @export
+print.snedata_image <- function(x, ...) {
+  counts <- function(n) {
+    format(n, big.mark = ",", decimal.mark = ".", trim = TRUE)
+  }
+  field <- function(name, value) {
+    prefix <- sprintf("  %-10s ", name)
+    lines <- strwrap(value, width = getOption("width") - nchar(prefix))
+    indent <- paste0("\n", strrep(" ", nchar(prefix)))
+    writeLines(paste0(prefix, paste(lines, collapse = indent)))
+  }
+  writeLines(x$source$dataset)
+  field("data", paste(counts(dim(x$data)), collapse = " x "))
+  size <- paste(x$image_dim, collapse = " x ")
+  channels <- paste(x$channel_order, collapse = ", ")
+  field("image_dim", sprintf("%s (%s)", size, channels))
+  if (!is.null(x$meta$split)) {
+    totals <- table(x$meta$split)
+    totals <- totals[totals > 0L]
+    sizes <- paste(counts(as.integer(totals)), names(totals), collapse = ", ")
+    field("split", sizes)
+  }
+  field("meta", paste(names(x$meta), collapse = ", "))
+  invisible(x)
 }
 
 validate_image_source <- function(source) {
