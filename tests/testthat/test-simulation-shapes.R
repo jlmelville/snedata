@@ -468,6 +468,27 @@ test_that("simulation generators reject pathological scalar inputs", {
   }
 })
 
+test_that("Gaussian cluster lists pair the sampled points with their groups", {
+  check <- function(generate, dims, groups) {
+    set.seed(42)
+    df <- generate(4, dims)
+    seed <- .Random.seed
+    set.seed(42)
+    x <- generate(4, dims, as = "list")
+
+    expect_identical(.Random.seed, seed)
+    expect_identical(x$data, as.matrix(df[names(df) != "color"]))
+    expect_identical(x$meta$cluster, factor(rep(groups, each = 4)))
+    expect_identical(x$meta$color, df$color)
+    expect_error(generate(4, dims, as = "matrix"), "arg")
+  }
+
+  check(two_clusters_data, c(1, 3), 1:2)
+  check(two_different_clusters_data, 1, 1:2)
+  check(three_clusters_data, 2, 1:3)
+  check(subset_clusters_data, 2, 1:2)
+})
+
 test_that("two_clusters_data accepts one or two positive dimensions", {
   df <- two_clusters_data(n = 2, dim = c(2, 3))
 

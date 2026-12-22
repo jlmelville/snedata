@@ -4,7 +4,7 @@
 \alias{two_clusters_data}
 \title{Two Equal Size Clusters}
 \usage{
-two_clusters_data(n, dim = 50)
+two_clusters_data(n, dim = 50, as = c("data.frame", "list"))
 }
 \arguments{
 \item{n}{Number of points per gaussian.}
@@ -12,10 +12,15 @@ two_clusters_data(n, dim = 50)
 \item{dim}{Dimension of the gaussians. You may pass a vector of length 2 to
 create clusters of different dimensionalities, with the smaller cluster
 having zeros in the extra dimensions.}
+
+\item{as}{Return a data frame (the default) or a list.}
 }
 \value{
-Data frame with coordinates in the \code{X1}, \code{X2} ...
-\code{Xdim} columns, and color in the \code{color} column.
+A data frame with coordinate columns \code{X1} through \code{Xdim} and a
+\code{color} column. With \code{as = "list"}, \code{data} is the coordinate matrix and
+\code{meta} is a data frame with one row per point. Its \code{cluster} factor
+identifies the Gaussian that generated each point, numbered from 1 in
+sampling order. Its \code{color} column gives the plotting colors.
 }
 \description{
 Two gaussians with equal size and bandwidth, from "How to Use t-SNE
@@ -31,6 +36,10 @@ df <- two_clusters_data(n = 50, dim = 2)
 # two clusters with 10 members each, first 10 sampled from a 3D gaussian,
 # second 10 are sampled from a 4D gaussian
 df <- two_clusters_data(n = 10, dim = c(3, 4))
+
+x <- two_clusters_data(n = 50, dim = 2, as = "list")
+# Compare the mean of the first coordinate in each cluster
+tapply(x$data[, 1], x$meta$cluster, mean)
 }
 \references{
 \url{http://distill.pub/2016/misread-tsne/}

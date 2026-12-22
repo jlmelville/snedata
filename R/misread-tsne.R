@@ -200,18 +200,27 @@ random_circle_cluster_data <- function(n) {
 #' @param dim Dimension of the gaussians. You may pass a vector of length 2 to
 #' create clusters of different dimensionalities, with the smaller cluster
 #' having zeros in the extra dimensions.
-#' @return Data frame with coordinates in the `X1`, `X2` ...
-#'  `Xdim` columns, and color in the `color` column.
+#' @param as Return a data frame (the default) or a list.
+#' @return A data frame with coordinate columns `X1` through `Xdim` and a
+#'   `color` column. With `as = "list"`, `data` is the coordinate matrix and
+#'   `meta` is a data frame with one row per point. Its `cluster` factor
+#'   identifies the Gaussian that generated each point, numbered from 1 in
+#'   sampling order. Its `color` column gives the plotting colors.
 #'
 #' @examples
 #' df <- two_clusters_data(n = 50, dim = 2)
 #' # two clusters with 10 members each, first 10 sampled from a 3D gaussian,
 #' # second 10 are sampled from a 4D gaussian
 #' df <- two_clusters_data(n = 10, dim = c(3, 4))
+#'
+#' x <- two_clusters_data(n = 50, dim = 2, as = "list")
+#' # Compare the mean of the first coordinate in each cluster
+#' tapply(x$data[, 1], x$meta$cluster, mean)
 #' @family distill functions
 #' @references <http://distill.pub/2016/misread-tsne/>
 #' @export
-two_clusters_data <- function(n, dim = 50) {
+two_clusters_data <- function(n, dim = 50, as = c("data.frame", "list")) {
+  as <- match.arg(as)
   n <- positive_integer_scalar(n, "n")
   dim <- positive_integer_vector(dim, "dim", lengths = c(1L, 2L))
   if (length(dim) == 1L) {
@@ -222,7 +231,17 @@ two_clusters_data <- function(n, dim = 50) {
   cluster2 <- gaussian_data(n = n, dim = dim[2], color = "#FF9900")
   cluster2[, 1] <- cluster2[, 1] + 10
 
-  merge_by_row(cluster1, cluster2)
+  cluster_result(merge_by_row(cluster1, cluster2), n, as)
+}
+
+cluster_result <- function(df, n, as) {
+  if (as == "data.frame") {
+    return(df)
+  }
+  list(
+    data = as.matrix(df[names(df) != "color"]),
+    meta = data.frame(cluster = gl(nrow(df) %/% n, n), color = df$color)
+  )
 }
 
 #' Two Gaussian Clusters With Unequal Standard Deviations
@@ -240,15 +259,20 @@ two_clusters_data <- function(n, dim = 50) {
 #' @param dim Dimension of the gaussians.
 #' @param scale Amount to reduce the standard deviation of the second cluster,
 #' relative to the first.
-#' @return Data frame with coordinates in the `X1`, `X2` ...
-#'  `Xdim` columns, and color in the `color` column.
+#' @inherit two_clusters_data params return
 #'
 #' @examples
 #' df <- two_different_clusters_data(n = 50, dim = 2, scale = 5)
 #' @family distill functions
 #' @references <http://distill.pub/2016/misread-tsne/>
 #' @export
-two_different_clusters_data <- function(n, dim = 50, scale = 10) {
+two_different_clusters_data <- function(
+  n,
+  dim = 50,
+  scale = 10,
+  as = c("data.frame", "list")
+) {
+  as <- match.arg(as)
   n <- positive_integer_scalar(n, "n")
   dim <- positive_integer_scalar(dim, "dim")
   scale <- positive_finite_scalar(scale, "scale")
@@ -257,7 +281,7 @@ two_different_clusters_data <- function(n, dim = 50, scale = 10) {
   cluster2 <- gaussian_data(n = n, dim = dim, sd = 1 / scale, color = "#FF9900")
   cluster2[, 1] <- cluster2[, 1] + 20
 
-  rbind(cluster1, cluster2)
+  cluster_result(rbind(cluster1, cluster2), n, as)
 }
 
 
@@ -274,14 +298,14 @@ two_different_clusters_data <- function(n, dim = 50, scale = 10) {
 #'
 #' @param n Number of points per gaussian.
 #' @param dim Dimension of the gaussians.
-#' @return Data frame with coordinates in the `X1`, `X2` ...
-#'  `Xdim` columns, and color in the `color` column.
+#' @inherit two_clusters_data params return
 #' @examples
 #' df <- three_clusters_data(n = 50, dim = 2)
 #' @family distill functions
 #' @references <http://distill.pub/2016/misread-tsne/>
 #' @export
-three_clusters_data <- function(n, dim = 50) {
+three_clusters_data <- function(n, dim = 50, as = c("data.frame", "list")) {
+  as <- match.arg(as)
   n <- positive_integer_scalar(n, "n")
   dim <- positive_integer_scalar(dim, "dim")
   cluster1 <- gaussian_data(n = n, dim = dim, color = "#003399")
@@ -292,7 +316,7 @@ three_clusters_data <- function(n, dim = 50) {
   cluster3 <- gaussian_data(n = n, dim = dim, color = "#66AA33")
   cluster3[, 1] <- cluster3[, 1] + 50
 
-  rbind(cluster1, cluster2, cluster3)
+  cluster_result(rbind(cluster1, cluster2, cluster3), n, as)
 }
 
 #' Subset Cluster Data
@@ -310,8 +334,7 @@ three_clusters_data <- function(n, dim = 50) {
 #' @param dim Dimension of the gaussians.
 #' @param big_sdev Standard deviation of the bigger cluster, default 50. The
 #' smaller cluster has a standard deviation of 1.
-#' @return Data frame with coordinates in the `X1`, `X2` ...
-#'  `Xdim` columns, and color in the `color` column.
+#' @inherit two_clusters_data params return
 #' @examples
 #' df <- subset_clusters_data(n = 50, dim = 2)
 #'
@@ -321,13 +344,19 @@ three_clusters_data <- function(n, dim = 50) {
 #' @family distill functions
 #' @references <http://distill.pub/2016/misread-tsne/>
 #' @export
-subset_clusters_data <- function(n, dim = 2, big_sdev = 50) {
+subset_clusters_data <- function(
+  n,
+  dim = 2,
+  big_sdev = 50,
+  as = c("data.frame", "list")
+) {
+  as <- match.arg(as)
   n <- positive_integer_scalar(n, "n")
   dim <- positive_integer_scalar(dim, "dim")
   big_sdev <- positive_finite_scalar(big_sdev, "big_sdev")
   cluster1 <- gaussian_data(n = n, dim = dim, color = "#003399")
   cluster2 <- gaussian_data(n = n, dim = dim, sd = big_sdev, color = "#FF9900")
-  rbind(cluster1, cluster2)
+  cluster_result(rbind(cluster1, cluster2), n, as)
 }
 
 #' Simplex Data

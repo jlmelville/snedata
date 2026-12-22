@@ -4,7 +4,12 @@
 \alias{two_different_clusters_data}
 \title{Two Gaussian Clusters With Unequal Standard Deviations}
 \usage{
-two_different_clusters_data(n, dim = 50, scale = 10)
+two_different_clusters_data(
+  n,
+  dim = 50,
+  scale = 10,
+  as = c("data.frame", "list")
+)
 }
 \arguments{
 \item{n}{Number of points per gaussian.}
@@ -13,10 +18,15 @@ two_different_clusters_data(n, dim = 50, scale = 10)
 
 \item{scale}{Amount to reduce the standard deviation of the second cluster,
 relative to the first.}
+
+\item{as}{Return a data frame (the default) or a list.}
 }
 \value{
-Data frame with coordinates in the \code{X1}, \code{X2} ...
-\code{Xdim} columns, and color in the \code{color} column.
+A data frame with coordinate columns \code{X1} through \code{Xdim} and a
+\code{color} column. With \code{as = "list"}, \code{data} is the coordinate matrix and
+\code{meta} is a data frame with one row per point. Its \code{cluster} factor
+identifies the Gaussian that generated each point, numbered from 1 in
+sampling order. Its \code{color} column gives the plotting colors.
 }
 \description{
 Two gaussians with equal size but unequal bandwidths, from "How to Use t-SNE
