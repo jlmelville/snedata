@@ -48,13 +48,8 @@ jobs:
         run: Rscript --vanilla .github/scripts/validate-source-url-manifest.R
 
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
-        # This suggested package is unavailable from the configured
-        # repositories. The optional-dependencies job reports that limitation
-        # explicitly instead of weakening all checks.
         with:
-          extra-packages: |
-            any::rcmdcheck
-            RnavGraphImageData=?ignore
+          extra-packages: any::rcmdcheck
           needs: check
 
       - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
@@ -125,28 +120,17 @@ jobs:
           use-public-rspm: true
 
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
-        # Keep this unavailable suggestion visible. All other direct
-        # suggested packages, including png, are installed by "all".
         with:
           dependencies: '"all"'
-          extra-packages: |
-            any::rcmdcheck
-            RnavGraphImageData=?ignore
+          extra-packages: any::rcmdcheck
           needs: check
 
       - name: Confirm optional dependency coverage
         run: |
-          required <- c("colorspace", "png", "R.matlab", "rjson")
+          required <- c("colorspace", "png", "R.matlab", "rjson", "RnavGraphImageData")
           missing <- required[!vapply(required, requireNamespace, logical(1), quietly = TRUE)]
           if (length(missing) > 0L) {
             stop("Missing optional dependencies: ", paste(missing, collapse = ", "))
-          }
-          if (requireNamespace("RnavGraphImageData", quietly = TRUE)) {
-            message("RnavGraphImageData is available; face-loader tests will run.")
-          } else {
-            message("RnavGraphImageData is unavailable from the configured repositories; ",
-              "only face-loader tests are skipped. Other suggested paths, including png, ",
-              "are installed and tested.")
           }
         shell: Rscript {0}
 

@@ -39,7 +39,6 @@ jobs:
         with:
           extra-packages: |
             any::pkgdown
-            RnavGraphImageData=?ignore
             local::.
           needs: website
 

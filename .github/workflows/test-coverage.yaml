@@ -34,7 +34,6 @@ jobs:
           extra-packages: |
             any::covr
             any::xml2
-            RnavGraphImageData=?ignore
           needs: coverage
 
       - name: Calculate test coverage
