@@ -47,10 +47,9 @@ This is based on a Python notebook which can be found at
 \url{https://github.com/jlmelville/drnb/blob/d542c97b26d6f0f481d7551b130c41fcc0206c6b/notebooks/data-pipeline/synthetic-hierarchical.ipynb}
 }
 \examples{
-\dontrun{
-df <- synthetic_hierarchical_data()
-plot(df$X1, df$X2, col = df$color, pch = 20)
-}
+set.seed(42)
+df <- synthetic_hierarchical_data(n = 3, dim = 2, colors = "macro")
+with(df, plot(X1, X2, col = color, pch = 16, asp = 1))
 }
 \references{
 Wang, Y., Huang, H., Rudin, C., & Shaposhnik, Y. (2021).
@@ -59,7 +58,7 @@ deciphering t-SNE, UMAP, TriMAP, and PaCMAP for data visualization.
 \emph{J Mach. Learn. Res}, \emph{22}, 1-73.
 }
 \seealso{
-The \href{https://github.com/hyhuang00/scRNA-DR2020/}{gitub repo} for
+The \href{https://github.com/hyhuang00/scRNA-DR2020/}{GitHub repository} for
 the paper \href{https://doi.org/10.1038/s42003-022-03628-x}{"Towards a comprehensive evaluation of dimension reduction methods for transcriptomic data visualization"},
 which contains a numpy-formatted version of data generated under a similar
 distribution, under the name \code{hierarchical_threelayer_dataset}.

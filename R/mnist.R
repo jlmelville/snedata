@@ -79,7 +79,6 @@ mnist_url <- "https://github.com/fgnt/mnist/raw/refs/heads/master/"
 #'   digits. If `as = "list"`, a canonical image result with an integer
 #'   matrix in `data` and factor digit labels in `meta$label`.
 #' @note Originally based on a function by Brendan O'Connor.
-#' @export
 #' @examples
 #' \dontrun{
 #' # download the MNIST data set

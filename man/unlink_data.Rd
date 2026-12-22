@@ -7,7 +7,7 @@
 unlink_data(n)
 }
 \arguments{
-\item{n}{Number of points to sample.}
+\item{n}{Number of points per ring, giving \code{2 * n} rows in all.}
 }
 \value{
 Data frame with coordinates in the \code{x}, \code{y}, \code{z}

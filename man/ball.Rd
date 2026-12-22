@@ -27,6 +27,11 @@ Creates a series of points sampled from an \code{ndim}-dimensional spherical
 volume. Points are colored based on the square of their distance from the
 origin.
 }
+\examples{
+set.seed(42)
+disk <- ball(500, ndim = 2)
+with(disk, plot(X1, X2, col = color, pch = 16, asp = 1))
+}
 \references{
 A dataset like this was used in:
 Lee, J. A., Peluffo-Ordo'nez, D. H., & Verleysen, M. (2015).

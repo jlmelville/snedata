@@ -39,6 +39,12 @@ This dataset was used by Moor and co-workers in their "Topological
 Autoencoders" paper and this function is based on the Python code in the
 GitHub repo for the paper.
 }
+\examples{
+# For d = 1 the spheres are circles in the plane.
+set.seed(42)
+circles <- taspheres(n_samples = 50, d = 1, n_spheres = 4)
+plot(circles[, 1:2], col = circles$labels, pch = 16, asp = 1)
+}
 \references{
 Moor, M., Horn, M., Rieck, B., & Borgwardt, K. (2020).
 Topological Autoencoders.

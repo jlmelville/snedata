@@ -21,6 +21,11 @@ to embed.
 
 Hue varies with the \code{x} coordinate, even where the curve is steep.
 }
+\examples{
+set.seed(42)
+curve <- curve2d()
+with(curve, plot(x, y, col = color, pch = 16, asp = 1))
+}
 \references{
 Wang, Y., Huang, H., Rudin, C., & Shaposhnik, Y. (2021).
 Understanding how dimension reduction tools work: an empirical approach to

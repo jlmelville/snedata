@@ -119,7 +119,7 @@ theta_to_circle_df <- function(theta, color) {
 #' of the circle has been uniformly sampled. Each point has a color linearly
 #' mapped from the angle to a rainbow color scheme.
 #'
-#' @param n Number of points per side.
+#' @param n Number of points around the circle.
 #' @return Data frame with x and y coordinates in the columns `x` and
 #'  `y` respectively, and color in the `color` column.
 #' @examples
@@ -411,7 +411,7 @@ rotate <- function(df) {
 #'
 #' For the linked version, see [link_data()].
 #'
-#' @param n Number of points to sample.
+#' @param n Number of points per ring, giving `2 * n` rows in all.
 #' @return Data frame with coordinates in the `x`, `y`, `z`
 #' columns, and color in the `color` column.
 #' @examples
@@ -451,7 +451,7 @@ unlink_data <- function(n) {
 #'
 #' For the unlinked version, see [unlink_data()].
 #'
-#' @param n Number of points to sample.
+#' @inheritParams unlink_data
 #' @return Data frame with coordinates in the `x`, `y`, `z`
 #' columns, and color in the `color` column.
 #' @examples

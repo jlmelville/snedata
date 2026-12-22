@@ -39,6 +39,11 @@ should be able to see it if you plot \code{x} against \code{z}.
 
 Points are colored based on their distance along the curve.
 }
+\examples{
+set.seed(42)
+curve <- s_curve(500, noise = 0.05)
+with(curve, plot(x, z, col = color, pch = 16, asp = 1))
+}
 \references{
 Buitinck, L., Louppe, G., Blondel, M., Pedregosa, F., Mueller, A.,
 Grisel, O., ... & Varoquaux, G. (2013).

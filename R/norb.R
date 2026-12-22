@@ -79,7 +79,6 @@
 #' @return If `as = "data.frame"`, a data frame containing the Small NORB
 #'   dataset. If `as = "list"`, a canonical image result with an integer
 #'   image-pair matrix and lower-case metadata names in `meta`.
-#' @export
 #' @examples
 #' \dontrun{
 #' # Load just the 24,300 training pairs to reduce peak memory use

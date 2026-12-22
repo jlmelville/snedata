@@ -33,7 +33,7 @@ pak::pak("jlmelville/snedata")
 ## Documentation
 
 ```R
-package?snedata # lists all the functions
+help(package = "snedata") # list the help topics
 ?snedata::gaussian_data # contains links to all the other distill.pub functions
 ```
 
@@ -71,7 +71,7 @@ misread_tsne <- list(
     trefoil_knot = trefoil_data(n = 150)
 )
 
-# fetch the MNIST data set from the MNIST website
+# fetch the MNIST data set from the fgnt/mnist mirror on GitHub
 mnist <- download_mnist()
 
 # view the fifth digit

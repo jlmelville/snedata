@@ -7,7 +7,7 @@
 circle_data(n)
 }
 \arguments{
-\item{n}{Number of points per side.}
+\item{n}{Number of points around the circle.}
 }
 \value{
 Data frame with x and y coordinates in the columns \code{x} and

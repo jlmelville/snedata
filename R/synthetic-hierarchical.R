@@ -34,16 +34,15 @@
 #' Understanding how dimension reduction tools work: an empirical approach to
 #' deciphering t-SNE, UMAP, TriMAP, and PaCMAP for data visualization.
 #' *J Mach. Learn. Res*, *22*, 1-73.
-#' @seealso The [gitub repo](https://github.com/hyhuang00/scRNA-DR2020/) for
+#' @seealso The [GitHub repository](https://github.com/hyhuang00/scRNA-DR2020/) for
 #'   the paper ["Towards a comprehensive evaluation of dimension reduction methods for transcriptomic data visualization"](https://doi.org/10.1038/s42003-022-03628-x),
 #'   which contains a numpy-formatted version of data generated under a similar
 #'   distribution, under the name `hierarchical_threelayer_dataset`.
 #'
 #' @examples
-#' \dontrun{
-#' df <- synthetic_hierarchical_data()
-#' plot(df$X1, df$X2, col = df$color, pch = 20)
-#' }
+#' set.seed(42)
+#' df <- synthetic_hierarchical_data(n = 3, dim = 2, colors = "macro")
+#' with(df, plot(X1, X2, col = color, pch = 16, asp = 1))
 #' @export
 synthetic_hierarchical_data <- function(
   n = 500,

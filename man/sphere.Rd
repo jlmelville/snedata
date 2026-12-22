@@ -23,6 +23,11 @@ Points are colored based on the angle theta in their spherical coordinate
 presentation. You can think of it as dividing the sphere surface like the
 segments of an orange.
 }
+\examples{
+set.seed(42)
+globe <- sphere(500)
+with(globe, plot(x, y, col = color, pch = 16, asp = 1))
+}
 \references{
 A dataset like this was used in:
 Lee, J. A., Peluffo-Ordo'nez, D. H., & Verleysen, M. (2015).

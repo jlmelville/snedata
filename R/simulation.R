@@ -19,6 +19,10 @@
 #' Multi-scale similarities in stochastic neighbour embedding: Reducing
 #' dimensionality while preserving both local and global structure.
 #' *Neurocomputing*, *169*, 246-261.
+#' @examples
+#' set.seed(42)
+#' globe <- sphere(500)
+#' with(globe, plot(x, y, col = color, pch = 16, asp = 1))
 #' @export
 sphere <- function(n = 1000) {
   n <- positive_integer_scalar(n, "n")
@@ -58,6 +62,10 @@ sphere <- function(n = 1000) {
 #' Multi-scale similarities in stochastic neighbour embedding: Reducing
 #' dimensionality while preserving both local and global structure.
 #' *Neurocomputing*, *169*, 246-261.
+#' @examples
+#' set.seed(42)
+#' disk <- ball(500, ndim = 2)
+#' with(disk, plot(X1, X2, col = color, pch = 16, asp = 1))
 #' @export
 ball <- function(n = 1000, rad = 1, ndim = 3) {
   n <- positive_integer_scalar(n, "n")
@@ -106,11 +114,8 @@ ball <- function(n = 1000, rad = 1, ndim = 3) {
 #' dimensionality while preserving both local and global structure.
 #' *Neurocomputing*, *169*, 246-261.
 #' @examples
-#' \dontrun{
-#' helix1000 <- helix(n = 1000)
-#' # Coloring should be obvious with a 2D plot of the cross section:
-#' plot(helix1000$x, helix1000$y, col = helix1000$color, pch = 20)
-#' }
+#' coils <- helix(500)
+#' with(coils, plot(x, y, col = color, pch = 16, asp = 1))
 #' @export
 helix <- function(n = 1000, rmajor = 2, rminor = 1, nwinds = 8) {
   n <- positive_integer_scalar(n, "n")
@@ -186,20 +191,17 @@ helix <- function(n = 1000, rmajor = 2, rminor = 1, nwinds = 8) {
 #'
 #' If the idea of flattening a Swiss Roll didn't originate in that publication,
 #' it was certainly popularized for its use in nonlinear dimensionality
-#' reduction. A Matlab-formatted version of that dataset is still available at:
-#'
-#' <http://web.mit.edu/cocosci/isomap/datasets.html>
+#' reduction. Use [download_isomap_swiss_roll()] to get an archived copy
+#' of the Isomap dataset.
 #'
 #' I'm not sure exactly what parameters were used to generate it, but you
 #' can get something similar by calling:
 #' `swiss_roll(n = 20000, min_phi = 1.5 * pi, max_phi = 4.5 * pi, max_z = 50)`
 #'
 #' @examples
-#' \dontrun{
-#' swiss1000 <- swiss_roll(n = 1000)
-#' # Coloring should be obvious with a 2D plot of the cross section:
-#' plot(swiss1000$x, swiss1000$y, col = swiss1000$color, pch = 20)
-#' }
+#' set.seed(42)
+#' roll <- swiss_roll(500)
+#' with(roll, plot(x, y, col = color, pch = 16, asp = 1))
 #' @export
 swiss_roll <- function(
   n = 1000,
@@ -266,6 +268,10 @@ swiss_roll <- function(
 #' API design for machine learning software: experiences from the scikit-learn
 #' project.
 #' *arXiv preprint* *arXiv:1309.0238*.
+#' @examples
+#' set.seed(42)
+#' curve <- s_curve(500, noise = 0.05)
+#' with(curve, plot(x, z, col = color, pch = 16, asp = 1))
 #' @export
 s_curve <- function(
   n_samples = 100,
@@ -325,6 +331,11 @@ s_curve <- function(
 #' deciphering t-SNE, UMAP, TriMAP, and PaCMAP for data visualization.
 #' *J Mach. Learn. Res*, *22*, 1-73.
 #' @seealso the [PaCMAP homepage](https://github.com/YingfanWang/PaCMAP).
+#' @examples
+#' # Unroll the surface to see the hole.
+#' set.seed(42)
+#' sheet <- s_curve_hole(1000, as = "list")
+#' plot(sheet$intrinsic, col = sheet$meta$color, pch = 16, asp = 1)
 #' @export
 s_curve_hole <- function(
   n_samples = 100,
@@ -362,6 +373,10 @@ s_curve_hole <- function(
 #' deciphering t-SNE, UMAP, TriMAP, and PaCMAP for data visualization.
 #' *J Mach. Learn. Res*, *22*, 1-73.
 #' @seealso the [PaCMAP homepage](https://github.com/YingfanWang/PaCMAP).
+#' @examples
+#' set.seed(42)
+#' curve <- curve2d()
+#' with(curve, plot(x, y, col = color, pch = 16, asp = 1))
 #' @export
 curve2d <- function() {
   x <- seq(from = -5.5, to = 9, by = 0.01)
@@ -422,6 +437,11 @@ dsphere <- function(n = 100, d = 2, r = 1) {
 #'
 #' <https://github.com/BorgwardtLab/topological-autoencoders>
 #'
+#' @examples
+#' # For d = 1 the spheres are circles in the plane.
+#' set.seed(42)
+#' circles <- taspheres(n_samples = 50, d = 1, n_spheres = 4)
+#' plot(circles[, 1:2], col = circles$labels, pch = 16, asp = 1)
 #' @export
 taspheres <- function(n_samples = 500, d = 100, n_spheres = 11, r = 5) {
   n_samples <- positive_integer_scalar(n_samples, "n_samples")

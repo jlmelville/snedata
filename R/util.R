@@ -130,12 +130,12 @@ hue_to_rgb <- function(m1, m2, h) {
 
 # Converts HSL to RGB, using the algorithm specified by the CSS spec
 # https://www.w3.org/TR/2011/REC-css3-color-20110607/#hsl-color
-# h is the hue in degrees in the range (0, 360] (i.e. 360 is excluded).
+# h is the hue in degrees, wrapped to [0, 360).
 # s is the saturation as % in the range (0, 100)
 # l is the luminance as % in the range (0, 100).
 # Returns an RGB string.
 hsl_to_rgb <- function(h, s, l) {
-  # Map degrees to range (0, 360)
+  # Express the hue as a fraction of a turn in [0, 1).
   h <- (((h %% 360) + 360) %% 360) / 360
   s <- s / 100
   l <- l / 100
@@ -157,7 +157,7 @@ hsl_to_rgb <- function(h, s, l) {
   grDevices::rgb(red = r, green = g, blue = b)
 }
 
-# Return a vector of n equally spaced angles from (0, 2*pi] radians
+# Return a vector of n equally spaced angles in [0, 2*pi) radians
 theta_unif <- function(n) {
   n <- positive_integer_scalar(n, "n")
   (seq_len(n) - 1L) * (2 * pi / n)
@@ -202,9 +202,8 @@ merge_by_row <- function(x, y) {
 
 # Get the URL for the raw data version of a file on github
 # e.g.
+# gh_raw("PAIR-code/understanding-umap", "raw_data/mammoth_3d.json") returns
 # https://raw.githubusercontent.com/PAIR-code/understanding-umap/master/raw_data/mammoth_3d.json
-# becomes
-# https://github.com/PAIR-code/understanding-umap/blob/master/raw_data/mammoth_3d.json
 gh_raw <- function(repo, filename, branch = "master") {
   paste("https://raw.githubusercontent.com", repo, branch, filename, sep = "/")
 }

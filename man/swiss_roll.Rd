@@ -61,11 +61,9 @@ Hue varies with the angle \code{phi}. Equal changes in angle cover more arc
 length towards the outside of the spiral.
 }
 \examples{
-\dontrun{
-swiss1000 <- swiss_roll(n = 1000)
-# Coloring should be obvious with a 2D plot of the cross section:
-plot(swiss1000$x, swiss1000$y, col = swiss1000$color, pch = 20)
-}
+set.seed(42)
+roll <- swiss_roll(500)
+with(roll, plot(x, y, col = color, pch = 16, asp = 1))
 }
 \references{
 I first saw the equations in
@@ -82,9 +80,8 @@ Nonlinear dimensionality reduction by locally linear embedding.
 
 If the idea of flattening a Swiss Roll didn't originate in that publication,
 it was certainly popularized for its use in nonlinear dimensionality
-reduction. A Matlab-formatted version of that dataset is still available at:
-
-\url{http://web.mit.edu/cocosci/isomap/datasets.html}
+reduction. Use \code{\link[=download_isomap_swiss_roll]{download_isomap_swiss_roll()}} to get an archived copy
+of the Isomap dataset.
 
 I'm not sure exactly what parameters were used to generate it, but you
 can get something similar by calling:

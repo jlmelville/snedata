@@ -39,6 +39,12 @@ Points are colored based on their distance along the curve.
 This data set is based on \code{\link[=s_curve]{s_curve()}} and is used to assess the
 behavior of the PaCMAP method of Wang and co-workers (2021).
 }
+\examples{
+# Unroll the surface to see the hole.
+set.seed(42)
+sheet <- s_curve_hole(1000, as = "list")
+plot(sheet$intrinsic, col = sheet$meta$color, pch = 16, asp = 1)
+}
 \references{
 Wang, Y., Huang, H., Rudin, C., & Shaposhnik, Y. (2021).
 Understanding how dimension reduction tools work: an empirical approach to
