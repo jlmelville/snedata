@@ -20,6 +20,12 @@ test_that("random_jump returns the requested shape", {
   expect_equal(names(df), c("X1", "X2", "X3", "color"))
 })
 
+test_that("jittered circles number observations consecutively", {
+  set.seed(42)
+  df <- random_circle_cluster_data(3)
+  expect_identical(rownames(df), as.character(seq_len(60)))
+})
+
 test_that("random_circle_cluster_data example uses its documented generator", {
   rd_path <- test_path("..", "..", "man", "random_circle_cluster_data.Rd")
   if (file.exists(rd_path)) {

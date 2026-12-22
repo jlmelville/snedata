@@ -7,6 +7,9 @@
 - The Distill circle, trefoil, orthogonal step, random walk and random jump
   generators now use the original fixed color scale. This changes the
   `color` column while preserving coordinates for a given seed.
+- `download_twenty_newsgroups()` and `random_circle_cluster_data()` now
+  number rows consecutively. Use `Id` to identify a Newsgroups document
+  across subsets.
 
 *December 11 2026*
 

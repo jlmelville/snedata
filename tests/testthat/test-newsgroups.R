@@ -20,7 +20,7 @@ newsgroup_fixture_records <- list(
   list(
     "test",
     "alt.atheism",
-    "11",
+    "10",
     c("Subject: test atheist", "", "Body four")
   ),
   list(
@@ -101,13 +101,14 @@ test_that("20 Newsgroups reader uses stable source identity", {
       "train/alt.atheism/10",
       "train/alt.atheism/2",
       "train/comp.graphics/30",
-      "test/alt.atheism/11",
+      "test/alt.atheism/10",
       "test/comp.graphics/12",
       "test/comp.graphics/4"
     )
   )
-  expect_identical(df$FileId, c("10", "2", "30", "11", "12", "4"))
+  expect_identical(df$FileId, c("10", "2", "30", "10", "12", "4"))
   expect_type(df$FileId, "character")
+  expect_type(df$Text, "character")
   expect_identical(levels(df$Subset), c("train", "test"))
   expect_identical(levels(df$Newsgroup), canonical_newsgroup_levels)
   expect_identical(levels(df$Label), as.character(0:19))
@@ -199,8 +200,10 @@ test_that("20 Newsgroups identity is unchanged by subset selection", {
   train <- snedata:::read_newsgroups_data(root, subset = "train")
   test <- snedata:::read_newsgroups_data(root, subset = "test")
 
-  expect_identical(train, all[all$Subset == "train", ])
-  expect_identical(test, all[all$Subset == "test", ])
+  for (df in list(train, test, all)) {
+    expect_identical(rownames(df), as.character(seq_len(nrow(df))))
+  }
+  expect_identical(rbind(train, test), all)
   expect_identical(levels(train$Newsgroup), canonical_newsgroup_levels)
   expect_identical(levels(test$Newsgroup), canonical_newsgroup_levels)
   expect_identical(levels(train$Label), as.character(0:19))

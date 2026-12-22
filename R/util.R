@@ -166,7 +166,9 @@ theta_unif <- function(n) {
 # Replicate each row in df n times
 # http://stackoverflow.com/questions/11121385/repeat-rows-of-a-data-frame
 replicate_rows <- function(df, n) {
-  df[rep(seq_len(nrow(df)), each = n), ]
+  df <- df[rep(seq_len(nrow(df)), each = n), ]
+  rownames(df) <- NULL
+  df
 }
 
 

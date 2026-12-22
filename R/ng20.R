@@ -260,7 +260,8 @@ read_newsgroup_directory <- function(directory_path) {
   data.frame(
     FileId = ids,
     Text = texts,
-    Newsgroup = factor(newsgroup_name, levels = newsgroup_levels)
+    Newsgroup = factor(newsgroup_name, levels = newsgroup_levels),
+    stringsAsFactors = FALSE
   )
 }
 
@@ -273,15 +274,14 @@ read_newsgroups_subset <-
       stop("Subset directory does not exist: ", subset_dir)
     }
 
-    df_list <- list()
     newsgroup_dirs <- sort(
       list.files(subset_dir, full.names = TRUE),
       method = "radix"
     )
-    for (ng_dir in newsgroup_dirs) {
+    df_list <- lapply(newsgroup_dirs, function(ng_dir) {
       tsmessage("Processing ", basename(ng_dir), verbose = verbose)
-      df_list[[basename(ng_dir)]] <- read_newsgroup_directory(ng_dir)
-    }
+      read_newsgroup_directory(ng_dir)
+    })
 
     do.call(rbind, df_list)
   }
