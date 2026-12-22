@@ -137,12 +137,12 @@ synthetic_hierarchical_data <- function(
   # Set1 in RColorBrewer (but pointless to require that as a dependency just
   # for this one).
   anchors <- c("#377EB8", "#E41A1C", "#4DAF4A", "#A65628", "#999999")
-  macro_color <- unname(stats::setNames(anchors, macro_levels)[macro_labels])
 
   if (colors == "none") {
     return(result)
   }
   if (colors == "macro") {
+    macro_color <- anchors[as.integer(result$macro_label)]
     return(
       data.frame(
         result,
@@ -205,66 +205,29 @@ synthetic_hierarchical_color_maps <- function(
   meso_color <- micro_color[meso_middle_micro]
   names(meso_color) <- meso_levels
 
-  anchor_rgb <- grDevices::col2rgb(anchors)
-  macro_color <- grDevices::rgb(
-    anchor_rgb["red", ],
-    anchor_rgb["green", ],
-    anchor_rgb["blue", ],
-    maxColorValue = 255
-  )
-  names(macro_color) <- macro_levels
-
   list(
-    macro = macro_color,
+    macro = stats::setNames(anchors, macro_levels),
     meso = meso_color,
     micro = micro_color
   )
 }
 
-# an approximate implementation of the python grouped_palette function from
-# glasbey. Not intended for general use, but you can see how you could get
-# there if wanted. The purpose here is to provide each micro cluster with a
-# color that is related to the meso and macro cluster it belongs to, with a
-# separate color for each macro cluster
-# A more generic function would allow anchors = NULL and then use
-# qualpalr::qualpal() to generate the anchor colors, but we hardcode the
-# choice of colors in synthetic_hierarchical_data, so this saves on a
-# dependency.
-grouped_palette <- function(
-  block_sizes,
-  anchors,
-  within_c = c(75, 35),
-  within_l = c(35, 85),
-  neutral_threshold = 8,
-  power = 1
-) {
-  if (!requireNamespace("colorspace", quietly = TRUE)) {
-    stop("grouped_palette() requires the colorspace package", call. = FALSE)
-  }
-  block_sizes <- as.integer(block_sizes)
-
-  power <- rep(power, length.out = 2L)
-  anchor_rgb <- grDevices::col2rgb(anchors)
-  anchors <- grDevices::rgb(
-    anchor_rgb["red", ],
-    anchor_rgb["green", ],
-    anchor_rgb["blue", ],
-    maxColorValue = 255
-  )
+# Generate one sequence of related shades per macro cluster, following
+# the grouped palette in glasbey. Keep neutral anchors gray.
+grouped_palette <- function(block_sizes, anchors) {
   anchor_hcl <- colorspace::coords(
     methods::as(colorspace::hex2RGB(anchors), "polarLUV")
   )
 
   unlist(
     Map(
-      function(n, h, c) {
-        c_values <- if (c <= neutral_threshold) c(0, 0) else within_c
+      function(n, h, chroma) {
         colorspace::sequential_hcl(
           n,
           h = h,
-          c = c_values,
-          l = within_l,
-          power = power
+          c = if (chroma <= 8) c(0, 0) else c(75, 35),
+          l = c(35, 85),
+          power = c(1, 1)
         )
       },
       block_sizes,

@@ -144,7 +144,6 @@ test_that("synthetic_hierarchical_color_maps builds hierarchy maps", {
 test_that("grouped_palette creates grouped blocks from supplied anchors", {
   skip_if_not_installed("colorspace")
 
-  # Internal helper used to experiment with replacing the hard-coded hierarchy.
   pal <- grouped_palette(
     c(5, 5, 5),
     anchors = c("#E41A1C", "#377EB8", "#999999")
