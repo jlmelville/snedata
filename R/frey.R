@@ -46,23 +46,32 @@ frey_faces <- function() {
   df
 }
 
+face_grays <- grDevices::gray(0:255 / 255)
+
+draw_face <- function(im, col) {
+  graphics::image(
+    seq_len(nrow(im)),
+    seq_len(ncol(im)),
+    im,
+    asp = 1,
+    axes = FALSE,
+    xlab = "",
+    ylab = "",
+    col = col
+  )
+}
+
 #' Visualize Frey face.
 #'
 #' Display an image from the Frey faces dataset.
 #'
 #' @param df Data frame containing the Frey faces.
 #' @param n A single integer frame index, starting at 1.
-#' @param col List of colors to use in the display.
+#' @param col A vector of colors, by default 256 evenly spaced shades from
+#'   black to white.
 #' @export
-show_frey_face <- function(df, n, col = grDevices::gray(1 / 12:1)) {
+show_frey_face <- function(df, n, col = face_grays) {
   validate_image_index(n, nrow(df))
   im <- matrix(t(df[n, 560:1]), ncol = 28, nrow = 20)
-  graphics::image(
-    seq_len(nrow(im)),
-    seq_len(ncol(im)),
-    im,
-    xlab = "",
-    ylab = "",
-    col = col
-  )
+  draw_face(im, col)
 }

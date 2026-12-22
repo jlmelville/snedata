@@ -1,3 +1,49 @@
+test_that("face viewers use a linear grayscale and preserve pixel geometry", {
+  seen <- NULL
+  local_mocked_bindings(
+    image = function(x, y, z, col, ...) {
+      seen <<- list(x = x, y = y, pixels = z, col = col, args = list(...))
+    },
+    .package = "graphics"
+  )
+  check_display <- function(width, height) {
+    expect_equal(seen$x, seq_len(width))
+    expect_equal(seen$y, seq_len(height))
+    expect_equal(seen$args$asp, 1)
+    expect_false(seen$args$axes)
+    expect_equal(
+      unname(grDevices::col2rgb(seen$col)),
+      rbind(0:255, 0:255, 0:255)
+    )
+  }
+
+  frey <- numeric(560)
+  frey[c(1, 2, 21, 560)] <- c(11, 22, 33, 44)
+  frey <- as.data.frame(matrix(frey, nrow = 1))
+  show_frey_face(frey, 1)
+  check_display(20, 28)
+  expect_equal(
+    seen$pixels[cbind(c(20, 19, 20, 1), c(28, 28, 27, 1))],
+    c(11, 22, 33, 44)
+  )
+
+  olivetti <- numeric(4096)
+  olivetti[c(1, 2, 65, 4096)] <- c(11, 22, 33, 44)
+  olivetti <- as.data.frame(matrix(olivetti, nrow = 1), row.names = "1_1")
+  show_olivetti_face(olivetti, 1, 1)
+  check_display(64, 64)
+  expect_equal(
+    seen$pixels[cbind(c(64, 64, 63, 1), c(64, 63, 64, 1))],
+    c(11, 22, 33, 44)
+  )
+
+  custom <- c("white", "black")
+  show_frey_face(frey, 1, col = custom)
+  expect_identical(seen$col, custom)
+  show_olivetti_face(olivetti, 1, 1, col = custom)
+  expect_identical(seen$col, custom)
+})
+
 test_that("Isomap passes plotting controls and preserves pixel orientation", {
   observed <- NULL
   local_mocked_bindings(

@@ -58,14 +58,9 @@ olivetti_faces <- function() {
 #' 1 and 40.
 #' @param pose Pose index of the image to display. Must be an integer between
 #' 1 and 10.
-#' @param col List of colors to use in the display.
+#' @inheritParams show_frey_face
 #' @export
-show_olivetti_face <- function(
-  df,
-  face,
-  pose,
-  col = grDevices::gray(1 / 12:1)
-) {
+show_olivetti_face <- function(df, face, pose, col = face_grays) {
   if (
     !is.numeric(face) ||
       length(face) != 1 ||
@@ -88,12 +83,5 @@ show_olivetti_face <- function(
   }
   n <- paste(face, pose, sep = "_")
   im <- t(matrix(as.numeric(df[n, 4096:1]), ncol = 64, nrow = 64))
-  graphics::image(
-    seq_len(nrow(im)),
-    seq_len(nrow(im)),
-    im,
-    xlab = "",
-    ylab = "",
-    col = col
-  )
+  draw_face(im, col)
 }

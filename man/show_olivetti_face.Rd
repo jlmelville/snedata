@@ -4,7 +4,7 @@
 \alias{show_olivetti_face}
 \title{Visualize Olivetti face.}
 \usage{
-show_olivetti_face(df, face, pose, col = grDevices::gray(1/12:1))
+show_olivetti_face(df, face, pose, col = face_grays)
 }
 \arguments{
 \item{df}{Data frame containing the Olivetti faces.}
@@ -15,7 +15,8 @@ show_olivetti_face(df, face, pose, col = grDevices::gray(1/12:1))
 \item{pose}{Pose index of the image to display. Must be an integer between
 1 and 10.}
 
-\item{col}{List of colors to use in the display.}
+\item{col}{A vector of colors, by default 256 evenly spaced shades from
+black to white.}
 }
 \description{
 Display an image from the Olivetti faces dataset.

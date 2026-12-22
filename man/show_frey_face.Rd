@@ -4,14 +4,15 @@
 \alias{show_frey_face}
 \title{Visualize Frey face.}
 \usage{
-show_frey_face(df, n, col = grDevices::gray(1/12:1))
+show_frey_face(df, n, col = face_grays)
 }
 \arguments{
 \item{df}{Data frame containing the Frey faces.}
 
 \item{n}{A single integer frame index, starting at 1.}
 
-\item{col}{List of colors to use in the display.}
+\item{col}{A vector of colors, by default 256 evenly spaced shades from
+black to white.}
 }
 \description{
 Display an image from the Frey faces dataset.

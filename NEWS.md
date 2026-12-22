@@ -1,5 +1,10 @@
 # snedata 0.0.0.9005
 
+*December 22 2026*
+
+- `show_frey_face()` and `show_olivetti_face()` now display faces with
+  square pixels, no axes and a linear grayscale palette by default.
+
 *December 11 2026*
 
 - Fixed archive cleanup in the CIFAR-10, COIL and 20 Newsgroups downloaders.
