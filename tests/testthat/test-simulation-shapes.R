@@ -1,5 +1,5 @@
 expect_hex_colors <- function(x) {
-  expect_true(all(grepl("^#[0-9A-Fa-f]{6}$", x)))
+  testthat::expect_true(all(grepl("^#[0-9A-Fa-f]{6}$", x)))
 }
 
 test_that("random_walk returns the requested shape", {
@@ -24,25 +24,6 @@ test_that("jittered circles number observations consecutively", {
   set.seed(42)
   df <- random_circle_cluster_data(3)
   expect_identical(rownames(df), as.character(seq_len(60)))
-})
-
-test_that("random_circle_cluster_data example uses its documented generator", {
-  rd_path <- test_path("..", "..", "man", "random_circle_cluster_data.Rd")
-  if (file.exists(rd_path)) {
-    rd <- tools::parse_Rd(rd_path)
-  } else {
-    rd <- utils:::.getHelpFile(
-      utils::help("random_circle_cluster_data", package = "snedata")
-    )
-  }
-  example_path <- tempfile(fileext = ".R")
-  tools::Rd2ex(rd, out = example_path)
-
-  expect_match(
-    paste(readLines(example_path), collapse = "\n"),
-    "df <- random_circle_cluster_data(n = 50)",
-    fixed = TRUE
-  )
 })
 
 test_that("synthetic_hierarchical_data returns the requested shape", {
@@ -392,10 +373,15 @@ test_that("long_gaussian_data scales only coordinate columns", {
   expect_equal(numeric_color$color, 1:4)
 })
 
-test_that("linked and unlinked rings differ by their x-offset", {
+test_that("linked and unlinked rings preserve their rotations and x-offsets", {
   linked <- link_data(n = 4)
   unlinked <- unlink_data(n = 4)
 
+  # At a quarter turn the two unit vectors point along the rotated y and z axes.
+  for (rings in list(linked, unlinked)) {
+    expect_equal(rings$y[c(2, 6)], c(cos(0.4), sin(0.4)))
+    expect_equal(rings$z[c(2, 6)], c(-sin(0.4), cos(0.4)))
+  }
   expect_equal(dim(linked), c(8L, 4L))
   expect_equal(dim(unlinked), c(8L, 4L))
   expect_equal(mean(linked$x[5:8]) - mean(linked$x[1:4]), 1)

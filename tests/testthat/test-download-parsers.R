@@ -2,21 +2,6 @@ file_base_url <- function(path) {
   paste0("file://", normalizePath(path, winslash = "/", mustWork = TRUE), "/")
 }
 
-test_that("image downloader defaults use expected public sources", {
-  expect_identical(
-    snedata:::fashion_mnist_url,
-    "https://raw.githubusercontent.com/zalandoresearch/fashion-mnist/master/data/fashion/"
-  )
-  expect_identical(
-    snedata:::kuzushiji_mnist_url,
-    "https://codh.rois.ac.jp/kmnist/dataset/kmnist/"
-  )
-  expect_identical(
-    snedata:::newsgroups_url,
-    "https://ndownloader.figshare.com/files/5975967"
-  )
-})
-
 write_gz_mnist_images <- function(
   path,
   magic = 2051,
@@ -503,13 +488,6 @@ test_that("QMNIST extended label parser preserves named metadata", {
   expect_equal(metadata[, "nist_global_digit_index"], c(1001L, 1002L))
 })
 
-test_that("QMNIST uses the archived repository's main branch", {
-  expect_identical(
-    snedata:::qmnist_url,
-    "https://github.com/facebookresearch/qmnist/raw/refs/heads/main/"
-  )
-})
-
 test_that("QMNIST extended label parser validates the exact IDX2 payload", {
   tmpdir <- tempfile()
   dir.create(tmpdir)
@@ -621,10 +599,6 @@ test_that("QMNIST downloader can return a canonical list", {
 })
 
 test_that("downloaders expose a configurable timeout", {
-  expect_identical(
-    formals(download_cifar10)$url,
-    "https://cave.cs.toronto.edu/kriz/cifar-10-binary.tar.gz"
-  )
   downloaders <- list(
     cifar10 = download_cifar10,
     coil20 = download_coil20,

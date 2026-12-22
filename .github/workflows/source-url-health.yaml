@@ -40,20 +40,12 @@ jobs:
           use-public-rspm: true
 
       - name: Validate source URL manifest
-        run: |
-          Rscript .github/scripts/validate-source-url-manifest.R \
-            --manifest .github/source-urls.tsv \
-            --source-dir R
+        run: Rscript --vanilla .github/scripts/validate-source-url-manifest.R
 
       - name: Check source URLs
         run: |
           if [ "${FAIL_ON_UNREACHABLE}" = "true" ]; then
-            Rscript .github/scripts/check-source-urls.R \
-              --manifest .github/source-urls.tsv \
-              --timeout 10 \
-              --strict
+            Rscript --vanilla .github/scripts/check-source-urls.R --strict
           else
-            Rscript .github/scripts/check-source-urls.R \
-              --manifest .github/source-urls.tsv \
-              --timeout 10
+            Rscript --vanilla .github/scripts/check-source-urls.R
           fi
