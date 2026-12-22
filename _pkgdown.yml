@@ -8,9 +8,6 @@ template:
   bslib:
     danger: "#A6081A"
 
-development:
-  mode: release
-
 llm-docs: true
 
 articles:
