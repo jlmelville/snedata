@@ -32,14 +32,7 @@ new_image_result <- function(data, meta, image_dim, channel_order, source) {
       call. = FALSE
     )
   }
-  if (
-    !is.numeric(image_dim) ||
-      length(image_dim) < 2L ||
-      any(!is.finite(image_dim)) ||
-      any(image_dim <= 0) ||
-      any(image_dim != floor(image_dim)) ||
-      any(image_dim > .Machine$integer.max)
-  ) {
+  if (length(image_dim) < 2L || !is_positive_integer_vector(image_dim)) {
     stop(
       "`image_dim` must contain positive integer image dimensions",
       call. = FALSE
@@ -58,7 +51,15 @@ new_image_result <- function(data, meta, image_dim, channel_order, source) {
     )
   }
   image_dim <- structure(as.integer(image_dim), names = image_dim_names)
-  n_pixels <- image_dimension_product(image_dim)
+  n_pixels <- prod(image_dim)
+  if (n_pixels > .Machine$integer.max) {
+    stop(
+      "`image_dim` describes more than ",
+      .Machine$integer.max,
+      " matrix columns",
+      call. = FALSE
+    )
+  }
   if (n_pixels != ncol(data)) {
     stop(
       "`image_dim` describes ",
@@ -112,22 +113,6 @@ new_image_result <- function(data, meta, image_dim, channel_order, source) {
     channel_order = channel_order,
     source = source
   )
-}
-
-image_dimension_product <- function(image_dim) {
-  n_pixels <- 1L
-  for (dimension in image_dim) {
-    if (n_pixels > .Machine$integer.max / dimension) {
-      stop(
-        "`image_dim` describes more than ",
-        .Machine$integer.max,
-        " matrix columns",
-        call. = FALSE
-      )
-    }
-    n_pixels <- n_pixels * dimension
-  }
-  as.integer(n_pixels)
 }
 
 validate_image_source <- function(source) {
@@ -212,7 +197,7 @@ validate_image_result_compatibility <- function(train, test) {
   invisible(NULL)
 }
 
-validate_image_index <- function(n, size) {
+validate_image_index <- function(n, size, name = "n") {
   if (
     !is.numeric(n) ||
       length(n) != 1 ||
@@ -221,7 +206,7 @@ validate_image_index <- function(n, size) {
       n > size ||
       n != floor(n)
   ) {
-    stop("n must be an integer between 1 and ", size, call. = FALSE)
+    stop(name, " must be an integer between 1 and ", size, call. = FALSE)
   }
 }
 

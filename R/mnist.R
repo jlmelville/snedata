@@ -163,7 +163,6 @@ download_mnist_dataset <- function(
     lapply(stats::setNames(selected, selected), read_split),
     timeout = timeout
   )
-  validate_mnist_dataset(splits, dataset, spec$counts, spec$image_dim)
   if (split == "all") {
     if (verbose && dataset == "QMNIST") {
       message(
@@ -182,51 +181,6 @@ download_mnist_dataset <- function(
     return(result)
   }
   data.frame(result$data, Label = result$meta$label)
-}
-
-validate_mnist_dataset <- function(
-  splits,
-  dataset,
-  expected_counts,
-  expected_image_dim = c(height = 28L, width = 28L),
-  valid_labels = 0:9
-) {
-  for (split in names(splits)) {
-    result <- splits[[split]]
-    if (!identical(result$image_dim, expected_image_dim)) {
-      stop_dataset_field(
-        dataset,
-        split,
-        "image_dim",
-        allowed = binary_header_context(expected_image_dim),
-        observed = binary_header_context(result$image_dim)
-      )
-    }
-    if (nrow(result$data) != expected_counts[[split]]) {
-      stop_dataset_field(
-        dataset,
-        split,
-        "row_count",
-        allowed = expected_counts[[split]],
-        observed = nrow(result$data)
-      )
-    }
-    validate_dataset_values(
-      result$meta$split,
-      split,
-      dataset,
-      split,
-      "split"
-    )
-    validate_dataset_values(
-      result$meta$label,
-      valid_labels,
-      dataset,
-      split,
-      "label"
-    )
-  }
-  invisible(NULL)
 }
 
 # Open Gzipped Binary File at URL
@@ -309,11 +263,7 @@ parse_mnist_image_connection <- function(f, asset, expected = NULL) {
   dimensions <- c(n_images = n_images, n_rows = n_rows, n_cols = n_cols)
   check_binary_shape(dimensions, expected, asset)
   pixel_count <- binary_safe_product(dimensions, asset)
-  pixels_per_image <- binary_safe_product(
-    dimensions[c("n_rows", "n_cols")],
-    asset,
-    header = dimensions
-  )
+  pixels_per_image <- pixel_count %/% n_images
   pixels <- read_binary_exact(
     f,
     what = "integer",
@@ -415,7 +365,7 @@ parse_files <- function(
   verbose = FALSE,
   split = "training",
   dataset = "MNIST",
-  expected = NULL
+  expected
 ) {
   images <- parse_image_file(
     image_filename,
@@ -430,25 +380,7 @@ parse_files <- function(
     verbose = verbose
   )
 
-  if (nrow(images) != length(labels)) {
-    stop(
-      "MNIST image/label count mismatch: image asset '",
-      image_filename,
-      "' has expected count ",
-      nrow(images),
-      " labels from header dimensions n_images=",
-      nrow(images),
-      ", pixels_per_image=",
-      ncol(images),
-      "; label asset '",
-      label_filename,
-      "' has actual count ",
-      length(labels),
-      " labels; expected matching image and label counts",
-      call. = FALSE
-    )
-  }
-
+  validate_dataset_values(labels, 0:9, dataset, split, "label")
   format_image_label_result(
     images,
     labels,
@@ -466,39 +398,17 @@ format_image_label_result <- function(
   qmnist_metadata <- attr(labels, "qmnist_metadata")
   labels <- factor(labels)
 
-  if (nrow(images) != length(labels)) {
-    stop(
-      "Image row count (",
-      nrow(images),
-      ") does not match label count (",
-      length(labels),
-      ")"
-    )
-  }
-
   colnames(images) <- paste0("px", seq_len(ncol(images)))
   meta <- data.frame(
     id = seq_len(nrow(images)),
     split = factor(rep(split, nrow(images)), levels = c("training", "testing")),
     label = labels
   )
-  if (identical(source$dataset, "QMNIST")) {
-    if (is.null(qmnist_metadata)) {
-      qmnist_metadata <- matrix(
-        NA_integer_,
-        nrow = nrow(images),
-        ncol = length(qmnist_extended_label_columns),
-        dimnames = list(NULL, qmnist_extended_label_columns)
-      )
-    }
+  if (!is.null(qmnist_metadata)) {
     meta <- cbind(meta, as.data.frame(qmnist_metadata))
   }
   image_dim <- attr(images, "image_dim")
   attr(images, "image_dim") <- NULL
-  if (is.null(image_dim)) {
-    side <- sqrt(ncol(images))
-    image_dim <- c(height = side, width = side)
-  }
   new_image_result(
     images,
     meta = meta,

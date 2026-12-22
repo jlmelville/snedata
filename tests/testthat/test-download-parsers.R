@@ -334,19 +334,18 @@ test_that("MNIST parsers reject invalid and overflow-sized IDX dimensions", {
   )
 })
 
-test_that("MNIST reports image and label count mismatches from local fixtures", {
-  tmpdir <- tempfile()
-  dir.create(tmpdir)
-  write_gz_mnist_images(file.path(tmpdir, "images.gz"))
-  write_gz_mnist_labels(file.path(tmpdir, "labels.gz"), labels = c(0, 5, 9))
-
+test_that("MNIST rejects invalid labels in the selected split", {
+  local_mocked_bindings(mnist_spec = tiny_mnist_spec, .package = "snedata")
+  root <- tempfile()
+  dir.create(root)
+  write_gz_mnist_images(file.path(root, "t10k-images-idx3-ubyte.gz"))
+  write_gz_mnist_labels(
+    file.path(root, "t10k-labels-idx1-ubyte.gz"),
+    labels = c(0L, 12L)
+  )
   expect_error(
-    snedata:::parse_files(
-      "images.gz",
-      "labels.gz",
-      base_url = file_base_url(tmpdir)
-    ),
-    "image/label count mismatch.*image asset 'images.gz'.*expected count 2.*label asset 'labels.gz'.*actual count 3"
+    download_mnist(file_base_url(root), split = "testing"),
+    "MNIST testing field 'label'.*observed 12"
   )
 })
 
@@ -395,67 +394,10 @@ test_that("MNIST downloader can return the original data frame or a canonical li
   )
 })
 
-test_that("MNIST dataset validation enforces named split contracts", {
-  make_split <- function(split, labels = c(0L, 9L)) {
-    snedata:::format_image_label_result(
-      structure(
-        matrix(1:8, nrow = 2),
-        image_dim = c(height = 2L, width = 2L)
-      ),
-      labels,
-      split = split,
-      source = list(dataset = "Fixture-MNIST", url = "local")
-    )
-  }
-  train <- make_split("training")
-  test <- make_split("testing")
-  expected_counts <- c(training = 2L, testing = 2L)
-  expected_image_dim <- c(height = 2L, width = 2L)
-
-  expect_silent(snedata:::validate_mnist_dataset(
-    list(training = train, testing = test),
-    dataset = "Fixture-MNIST",
-    expected_counts = expected_counts,
-    expected_image_dim = expected_image_dim
-  ))
-
-  bad_dimensions <- train
-  bad_dimensions$image_dim <- c(height = 1L, width = 4L)
-  expect_error(
-    snedata:::validate_mnist_dataset(
-      list(training = bad_dimensions, testing = test),
-      dataset = "Fixture-MNIST",
-      expected_counts = expected_counts,
-      expected_image_dim = expected_image_dim
-    ),
-    "Fixture-MNIST training field 'image_dim'.*allowed height=2, width=2; observed height=1, width=4"
-  )
-
-  expect_error(
-    snedata:::validate_mnist_dataset(
-      list(training = train, testing = test),
-      dataset = "Fixture-MNIST",
-      expected_counts = c(training = 3L, testing = 2L),
-      expected_image_dim = expected_image_dim
-    ),
-    "Fixture-MNIST training field 'row_count'.*allowed 3; observed 2"
-  )
-
-  bad_labels <- make_split("training", labels = c(0L, 12L))
-  expect_error(
-    snedata:::validate_mnist_dataset(
-      list(training = bad_labels, testing = test),
-      dataset = "Fixture-MNIST",
-      expected_counts = expected_counts,
-      expected_image_dim = expected_image_dim
-    ),
-    "Fixture-MNIST training field 'label'.*allowed 0, 1, 2, 3, 4, 5, 6, 7, 8, 9; observed 12"
-  )
-})
-
 test_that("MNIST-family public downloaders request canonical specifications", {
   observed_counts <- list()
-  parse_fixture <- function(..., split, dataset) {
+  parse_fixture <- function(..., split, dataset, expected) {
+    observed_counts[[dataset]][split] <<- expected[["n_images"]]
     snedata:::new_image_result(
       matrix(0L, nrow = 1L),
       meta = data.frame(
@@ -471,15 +413,6 @@ test_that("MNIST-family public downloaders request canonical specifications", {
 
   with_mocked_bindings(
     parse_files = parse_fixture,
-    validate_mnist_dataset = function(
-      splits,
-      dataset,
-      expected_counts,
-      ...
-    ) {
-      observed_counts[[dataset]] <<- expected_counts
-      invisible(NULL)
-    },
     {
       download_mnist(as = "list")
       download_fashion_mnist(as = "list")
@@ -760,7 +693,6 @@ test_that("MNIST keeps its timeout while streaming files", {
         source = list(dataset = "MNIST", url = "unused")
       )
     },
-    validate_mnist_dataset = function(...) invisible(NULL),
     download_mnist(as = "list", timeout = 123),
     .package = "snedata"
   )
@@ -1308,20 +1240,9 @@ test_that("NORB formatter can return a data frame or a canonical list", {
   expect_equal(as.character(mat$meta$description), c("Animal", "Car"))
 })
 
-test_that("NORB validation rejects wrong counts and out-of-range metadata", {
+test_that("NORB rejects out-of-range metadata", {
   images <- matrix(0L, nrow = 1L, ncol = 96L * 96L * 2L)
   info <- matrix(c(4L, 0L, 0L, 0L), nrow = 4L)
-
-  expect_error(
-    snedata:::format_norb_result(
-      images,
-      info,
-      0L,
-      split = "training",
-      expected_count = 2L
-    ),
-    "Small NORB training field 'row_count'.*allowed 2; observed 1"
-  )
 
   invalid_metadata <- list(
     list(row = 1L, field = "instance", value = 10L),

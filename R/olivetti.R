@@ -32,20 +32,10 @@ olivetti_faces <- function() {
   utils::data("faces", package = "RnavGraphImageData", envir = environment())
 
   df <- as.data.frame(t(faces))
-  npeople <- 40
-  nposes <- 10
-  colnames(df) <- sapply(seq(1, 4096), function(x) {
-    paste0("px", x)
-  })
-  rownames(df) <- apply(
-    expand.grid(seq(1, nposes), seq(1, npeople)),
-    1,
-    function(x) {
-      paste(x[2], x[1], sep = "_")
-    }
-  )
-  df$Label <- factor(as.numeric(cut(seq_len(nrow(df)), npeople)))
-
+  colnames(df) <- paste0("px", seq_len(ncol(df)))
+  people <- rep(1:40, each = 10L)
+  rownames(df) <- paste(people, 1:10, sep = "_")
+  df$Label <- factor(people)
   df
 }
 
@@ -61,26 +51,8 @@ olivetti_faces <- function() {
 #' @inheritParams show_frey_face
 #' @export
 show_olivetti_face <- function(df, face, pose, col = face_grays) {
-  if (
-    !is.numeric(face) ||
-      length(face) != 1 ||
-      !is.finite(face) ||
-      face < 1 ||
-      face > 40 ||
-      face != floor(face)
-  ) {
-    stop("face must be an integer between 1 and 40")
-  }
-  if (
-    !is.numeric(pose) ||
-      length(pose) != 1 ||
-      !is.finite(pose) ||
-      pose < 1 ||
-      pose > 10 ||
-      pose != floor(pose)
-  ) {
-    stop("pose must be an integer between 1 and 10")
-  }
+  validate_image_index(face, 40L, "face")
+  validate_image_index(pose, 10L, "pose")
   n <- paste(face, pose, sep = "_")
   im <- t(matrix(as.numeric(df[n, 4096:1]), ncol = 64, nrow = 64))
   draw_face(im, col)

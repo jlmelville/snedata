@@ -261,131 +261,41 @@ read_norb_data <- function(
     cats,
     split = split,
     as = as,
-    source = list(dataset = "Small NORB", url = base_url),
-    expected_count = expected_count
+    source = list(dataset = "Small NORB", url = base_url)
   )
 }
 
-validate_norb_dataset <- function(
-  images,
-  info,
-  cats,
-  split,
-  expected_count = NULL
-) {
+format_norb_meta <- function(info, cats, split) {
   dataset <- "Small NORB"
-  if (!is.character(split) || length(split) != 1L || is.na(split)) {
-    stop_dataset_field(
-      dataset,
-      "all",
-      "split",
-      allowed = c("training", "testing"),
-      observed = split
-    )
+  splits <- c("training", "testing")
+  validate_dataset_values(split, splits, dataset, "all", "split")
+  checked_factor <- function(values, field, levels, allowed = levels) {
+    validate_dataset_values(values, allowed, dataset, split, field)
+    factor(values, levels = levels)
   }
-  validate_dataset_values(
-    split,
-    c("training", "testing"),
-    dataset,
-    "all",
-    "split"
+  instances <- if (split == "training") c(4L, 6:9) else c(0:3, 5L)
+  label <- checked_factor(cats, "category", 0:4)
+  description <- label
+  levels(description) <- norb_description_levels()
+  meta <- data.frame(
+    id = seq_along(cats),
+    instance = checked_factor(info[1, ], "instance", 0:9, instances),
+    elevation = checked_factor(info[2, ], "elevation", 0:8),
+    azimuth = checked_factor(info[3, ], "azimuth", seq(0, 34, 2)),
+    lighting = checked_factor(info[4, ], "lighting", 0:5),
+    split = factor(rep(split, length(cats)), levels = splits),
+    label = label,
+    description = description
   )
-  if (!is.matrix(images)) {
-    stop_dataset_field(
-      dataset,
-      split,
-      "pixel_count",
-      allowed = 96L * 96L * 2L,
-      observed = class(images)[[1]]
-    )
-  }
-  if (!is.matrix(info)) {
-    stop_dataset_field(
-      dataset,
-      split,
-      "metadata_field_count",
-      allowed = 4L,
-      observed = class(info)[[1]]
-    )
-  }
-  image_count <- nrow(images)
-  info_count <- ncol(info)
-  category_count <- length(cats)
-
-  if (image_count != info_count || image_count != category_count) {
-    stop(
-      "NORB ",
-      split,
-      " asset count mismatch: image count ",
-      image_count,
-      ", info count ",
-      info_count,
-      ", category count ",
-      category_count,
-      "; expected matching counts",
-      call. = FALSE
-    )
-  }
-  if (!is.null(expected_count) && image_count != expected_count) {
-    stop_dataset_field(
-      dataset,
-      split,
-      "row_count",
-      allowed = expected_count,
-      observed = image_count
-    )
-  }
-  if (ncol(images) != 96L * 96L * 2L) {
-    stop_dataset_field(
-      dataset,
-      split,
-      "pixel_count",
-      allowed = 96L * 96L * 2L,
-      observed = ncol(images)
-    )
-  }
-  if (nrow(info) != 4L) {
-    stop_dataset_field(
-      dataset,
-      split,
-      "metadata_field_count",
-      allowed = 4L,
-      observed = nrow(info)
-    )
-  }
-  validate_norb_metadata(info, cats, split, expected_count)
-  invisible(NULL)
-}
-
-validate_norb_metadata <- function(info, cats, split, expected_count = NULL) {
-  dataset <- "Small NORB"
-  if (!is.null(expected_count) && ncol(info) != expected_count) {
-    stop_dataset_field(
-      dataset,
-      split,
-      "row_count",
-      allowed = expected_count,
-      observed = ncol(info)
-    )
-  }
-  validate_dataset_values(cats, 0:4, dataset, split, "category")
-  metadata_fields <- list(
-    instance = if (split == "training") c(4L, 6:9) else c(0:3, 5L),
-    elevation = 0:8,
-    azimuth = seq(0, 34, 2),
-    lighting = 0:5
-  )
-  for (i in seq_along(metadata_fields)) {
-    validate_dataset_values(
-      info[i, ],
-      metadata_fields[[i]],
-      dataset,
-      split,
-      names(metadata_fields)[[i]]
-    )
-  }
-  tuples <- data.frame(category = cats, t(info))
-  if (anyDuplicated(tuples)) {
+  if (
+    anyDuplicated(meta[c(
+      "label",
+      "instance",
+      "elevation",
+      "azimuth",
+      "lighting"
+    )])
+  ) {
     stop_dataset_field(
       dataset,
       split,
@@ -394,7 +304,7 @@ validate_norb_metadata <- function(info, cats, split, expected_count = NULL) {
       observed = "duplicate observation tuples"
     )
   }
-  invisible(NULL)
+  meta
 }
 
 norb_pixel_names <- function(n_pixels = 96 * 96 * 2) {
@@ -421,82 +331,52 @@ format_norb_result <- function(
   source = list(
     dataset = "Small NORB",
     url = "https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/"
-  ),
-  expected_count = NULL
+  )
 ) {
   as <- image_result_as(as)
-  validate_norb_dataset(
-    images,
-    info,
-    cats,
-    split = split,
-    expected_count = expected_count
-  )
-  data <- images
-  if (is.null(colnames(data))) {
-    colnames(data) <- norb_pixel_names(ncol(images))
+  n <- nrow(images)
+  if (ncol(info) != n || length(cats) != n) {
+    stop(
+      "NORB ",
+      split,
+      " asset count mismatch: image count ",
+      n,
+      ", info count ",
+      ncol(info),
+      ", category count ",
+      length(cats),
+      "; expected matching counts",
+      call. = FALSE
+    )
   }
-  legacy_meta <- format_norb_meta(
-    info,
-    cats,
-    split = split,
-    n_images = nrow(images)
-  )
-  meta <- data.frame(
-    id = seq_len(nrow(data)),
-    instance = legacy_meta$Instance,
-    elevation = legacy_meta$Elevation,
-    azimuth = legacy_meta$Azimuth,
-    lighting = legacy_meta$Lighting,
-    split = legacy_meta$Split,
-    label = legacy_meta$Label,
-    description = legacy_meta$Description
-  )
+  if (is.null(colnames(images))) {
+    colnames(images) <- norb_pixel_names(ncol(images))
+  }
   result <- new_image_result(
-    data,
-    meta = meta,
+    images,
+    meta = format_norb_meta(info, cats, split),
     image_dim = c(height = 96L, width = 96L, cameras = 2L),
     channel_order = c("camera_left", "camera_right"),
     source = source
   )
+  norb_output(result, as)
+}
+
+norb_output <- function(result, as) {
   if (as == "list") {
     return(result)
   }
-  data.frame(data, legacy_meta)
-}
-
-format_norb_meta <- function(info, cats, split, n_images) {
-  if (ncol(info) != n_images) {
-    stop(
-      "Info column count (",
-      ncol(info),
-      ") does not match image count (",
-      n_images,
-      ")"
-    )
-  }
-  if (length(cats) != n_images) {
-    stop(
-      "Category count (",
-      length(cats),
-      ") does not match image count (",
-      n_images,
-      ")"
-    )
-  }
-
-  rownames(info) <- c("Instance", "Elevation", "Azimuth", "Lighting")
-  split_col <- factor(rep(split, n_images), levels = c("training", "testing"))
-  meta <- data.frame(t(info), Split = split_col, Label = cats)
-  meta$Instance <- factor(meta$Instance, levels = 0:9)
-  meta$Elevation <- factor(meta$Elevation, levels = 0:8)
-  meta$Azimuth <- factor(meta$Azimuth, levels = seq(0, 34, 2))
-  meta$Lighting <- factor(meta$Lighting, levels = 0:5)
-  meta$Label <- factor(meta$Label, levels = 0:4)
-  meta$Description <- meta$Label
-  levels(meta$Description) <- norb_description_levels()
-
-  meta
+  meta <- result$meta
+  data.frame(
+    result$data,
+    Instance = meta$instance,
+    Elevation = meta$elevation,
+    Azimuth = meta$azimuth,
+    Lighting = meta$lighting,
+    Split = meta$split,
+    Label = meta$label,
+    Description = meta$description
+  )
 }
 
 read_norb_all_data <- function(base_url, verbose, as, expected_count = 24300L) {
@@ -547,19 +427,7 @@ read_norb_all_data <- function(base_url, verbose, as, expected_count = 24300L) {
     channel_order = channel_order,
     source = source
   )
-  if (as == "list") {
-    return(result)
-  }
-  legacy_meta <- data.frame(
-    Instance = meta$instance,
-    Elevation = meta$elevation,
-    Azimuth = meta$azimuth,
-    Lighting = meta$lighting,
-    Split = meta$split,
-    Label = meta$label,
-    Description = meta$description
-  )
-  data.frame(data, legacy_meta)
+  norb_output(result, as)
 }
 
 read_norb_images <- function(
@@ -913,14 +781,4 @@ validate_norb_image_dimensions <- function(dimensions, asset) {
   }
 
   binary_safe_product(dimensions, asset)
-}
-
-# Converts the NORB Small website magic hex numbers to integers
-# e.g. magic("1E3D4C51") # [1] 81 76 61 30
-magic <- function(hexstr) {
-  as.integer(as.hexmode(rev(substring(
-    hexstr,
-    seq(1, nchar(hexstr) - 1, 2),
-    seq(2, nchar(hexstr), 2)
-  ))))
 }

@@ -38,10 +38,7 @@ frey_faces <- function() {
   utils::data("frey", package = "RnavGraphImageData", envir = environment())
 
   df <- data.frame(t(frey))
-  colnames(df) <- sapply(seq(1, 20 * 28), function(x) {
-    paste0("px", x)
-  })
-
+  colnames(df) <- paste0("px", seq_len(ncol(df)))
   df$color <- linear_color_map(1:1965)
   df
 }

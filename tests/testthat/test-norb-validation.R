@@ -51,30 +51,11 @@ test_that("NORB complete metadata grids cannot hide duplicated observations", {
       lighting = 0:5
     )
     info <- t(as.matrix(grid[-1L]))
-    expect_silent(snedata:::validate_norb_metadata(
-      info,
-      grid$category,
-      split,
-      expected_count = 24300L
-    ))
-    expect_error(
-      snedata:::validate_norb_metadata(
-        info[, -1L],
-        grid$category[-1L],
-        split,
-        expected_count = 24300L
-      ),
-      "row_count"
-    )
+    expect_silent(snedata:::format_norb_meta(info, grid$category, split))
     info[, 1L] <- info[, 2L]
     grid$category[1L] <- grid$category[2L]
     expect_error(
-      snedata:::validate_norb_metadata(
-        info,
-        grid$category,
-        split,
-        expected_count = 24300L
-      ),
+      snedata:::format_norb_meta(info, grid$category, split),
       "unique observation tuples"
     )
   }

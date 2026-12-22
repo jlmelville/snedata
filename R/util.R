@@ -13,17 +13,16 @@ positive_integer_scalar <- function(x, name) {
   as.integer(x)
 }
 
+is_positive_integer_vector <- function(x) {
+  is.numeric(x) &&
+    length(x) > 0L &&
+    all(is.finite(x)) &&
+    all(x >= 1 & x <= .Machine$integer.max & x == floor(x))
+}
+
 positive_integer_vector <- function(x, name, lengths = NULL) {
   valid_lengths <- is.null(lengths) || length(x) %in% lengths
-  if (
-    !is.numeric(x) ||
-      length(x) == 0L ||
-      !valid_lengths ||
-      any(!is.finite(x)) ||
-      any(x < 1) ||
-      any(x > .Machine$integer.max) ||
-      any(x != floor(x))
-  ) {
+  if (!valid_lengths || !is_positive_integer_vector(x)) {
     if (is.null(lengths)) {
       stop(name, " must be a positive integer vector", call. = FALSE)
     }
@@ -523,15 +522,7 @@ validate_binary_magic <- function(actual, expected, asset, header = NULL) {
 }
 
 validate_binary_dimensions <- function(dimensions, asset, header = dimensions) {
-  invalid <-
-    !is.numeric(dimensions) ||
-    length(dimensions) == 0L ||
-    any(!is.finite(dimensions)) ||
-    any(dimensions <= 0) ||
-    any(dimensions != floor(dimensions)) ||
-    any(dimensions > .Machine$integer.max)
-
-  if (invalid) {
+  if (!is_positive_integer_vector(dimensions)) {
     stop(
       asset,
       " has invalid dimensions: expected positive finite integer dimensions ",
@@ -566,24 +557,19 @@ check_binary_shape <- function(dimensions, expected, asset) {
 
 binary_safe_product <- function(dimensions, asset, header = dimensions) {
   dimensions <- validate_binary_dimensions(dimensions, asset, header)
-  count <- 1
-
-  for (dimension in dimensions) {
-    if (count > .Machine$integer.max / dimension) {
-      stop(
-        asset,
-        " has an impossible payload size: expected count no larger than ",
-        .Machine$integer.max,
-        " values; actual declared count exceeds ",
-        .Machine$integer.max,
-        " values; header dimensions: ",
-        binary_header_context(header),
-        call. = FALSE
-      )
-    }
-    count <- count * dimension
+  count <- prod(dimensions)
+  if (count > .Machine$integer.max) {
+    stop(
+      asset,
+      " has an impossible payload size: expected count no larger than ",
+      .Machine$integer.max,
+      " values; actual declared count exceeds ",
+      .Machine$integer.max,
+      " values; header dimensions: ",
+      binary_header_context(header),
+      call. = FALSE
+    )
   }
-
   as.integer(count)
 }
 

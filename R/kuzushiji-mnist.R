@@ -80,17 +80,12 @@ download_kuzushiji_mnist <- function(
   timeout = 1800,
   split = c("all", "training", "testing")
 ) {
-  as <- image_result_as(as)
-  res <- download_mnist_dataset(
+  download_mnist_dataset(
     base_url = base_url,
     verbose = verbose,
-    as = "list",
+    as = as,
     timeout = timeout,
     split = split,
     dataset = "Kuzushiji-MNIST"
   )
-  if (as == "list") {
-    return(res)
-  }
-  data.frame(res$data, Label = res$meta$label)
 }
