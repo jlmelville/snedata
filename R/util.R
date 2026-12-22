@@ -98,7 +98,10 @@ linear_map <- function(x, from = 0, to = 1) {
 # Linearly maps a numeric vector x onto a color scale ranging from
 # hsl(0, s, l) to hsl(300, s, l) (basically a rainbow color scale).
 linear_color_map <- function(x, h = 300, s = 50, l = 50) {
-  hue <- floor(h * linear_map(x))
+  hue_colors(floor(h * linear_map(x)), s, l)
+}
+
+hue_colors <- function(hue, s, l) {
   key <- unique(hue)
   palette <- vapply(key, function(i) hsl_to_rgb(i, s, l), "")
   stats::setNames(palette[match(hue, key)], names(hue))

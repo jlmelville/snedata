@@ -4,6 +4,9 @@
 
 - `show_frey_face()` and `show_olivetti_face()` now display faces with
   square pixels, no axes and a linear grayscale palette by default.
+- The Distill circle, trefoil, orthogonal step, random walk and random jump
+  generators now use the original fixed color scale. This changes the
+  `color` column while preserving coordinates for a given seed.
 
 *December 11 2026*
 
