@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/jlmelville/snedata/blob/master/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/jlmelville/snedata/blob/v0.1.0/DESCRIPTION)
 
 Melville J (2026). *snedata: SNE and Dimensionality Reduction Dataset
 Functions*. R package version 0.1.0,
