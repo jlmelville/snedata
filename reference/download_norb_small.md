@@ -71,7 +71,7 @@ Items in the dataset can be visualized with the
 function.
 
 For more information see
-<https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/>.
+<https://cs.nyu.edu/~yann/data/norb-v1.0-small/>.
 
 ## Arguments
 
@@ -130,13 +130,13 @@ information (lighting and so on) are also stored as factors.
 ## References
 
 The Small NORB Dataset, v1.0
-<https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/>
+<https://cs.nyu.edu/~yann/data/norb-v1.0-small/>
 
 LeCun, Y., Huang, F. J., & Bottou, L. (2004, June). Learning methods for
 generic object recognition with invariance to pose and lighting. In
 *IEEE Computer Society Conference on Computer Vision and Pattern
 Recognition (CVPR) 2004* (pp. 97-104). IEEE.
-<http://doi.ieeecomputersociety.org/10.1109/CVPR.2004.144>
+[doi:10.1109/CVPR.2004.1315150](https://doi.org/10.1109/CVPR.2004.1315150)
 
 ## Examples
 

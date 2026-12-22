@@ -28,7 +28,7 @@ linearly mapped from the angle to a rainbow color scheme.
 
 ## References
 
-<http://distill.pub/2016/misread-tsne/>
+<https://distill.pub/2016/misread-tsne/>
 
 ## See also
 

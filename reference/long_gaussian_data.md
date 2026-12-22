@@ -35,7 +35,7 @@ has standard deviation 1, the second 1/2, the third 1/3 and so on.
 
 ## References
 
-<http://distill.pub/2016/misread-tsne/>
+<https://distill.pub/2016/misread-tsne/>
 
 ## See also
 

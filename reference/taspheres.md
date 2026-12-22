@@ -55,7 +55,7 @@ Moor, M., Horn, M., Rieck, B., & Borgwardt, K. (2020). Topological
 Autoencoders. In *Proceedings of the 37th International Conference on
 Machine Learning (ICML)* (pp. 7045–7054). PMLR.
 
-<https://michaelmoor.ml/blog/topoae/main/>
+<https://proceedings.mlr.press/v119/moor20a.html>
 
 <https://github.com/BorgwardtLab/topological-autoencoders>
 

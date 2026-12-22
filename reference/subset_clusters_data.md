@@ -46,7 +46,7 @@ powder blue, large is light orange).
 
 ## References
 
-<http://distill.pub/2016/misread-tsne/>
+<https://distill.pub/2016/misread-tsne/>
 
 ## See also
 

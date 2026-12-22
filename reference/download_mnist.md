@@ -36,9 +36,6 @@ file.
 Items in the dataset can be visualized with
 [`show_mnist_digit()`](https://jlmelville.github.io/snedata/reference/show_mnist_digit.md).
 
-For more information about the original dataset see
-<https://yann.lecun.com/exdb/mnist/>.
-
 ## Arguments
 
 - base_url:
@@ -91,6 +88,13 @@ Originally based on a function by Brendan O'Connor.
 dataset-specific fields are retained in `meta`. `split` is explicit, so
 train/test identity does not depend on row position. `source` records
 the dataset and acquisition URL.
+
+## References
+
+LeCun, Y., Bottou, L., Bengio, Y., & Haffner, P. (1998). Gradient-based
+learning applied to document recognition. *Proceedings of the IEEE*,
+86(11), 2278–2324.
+[doi:10.1109/5.726791](https://doi.org/10.1109/5.726791)
 
 ## Examples
 

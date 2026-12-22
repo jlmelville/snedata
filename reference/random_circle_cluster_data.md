@@ -36,7 +36,7 @@ cluster takes its color from the angle of its center.
 
 ## References
 
-<http://distill.pub/2016/misread-tsne/>
+<https://distill.pub/2016/misread-tsne/>
 
 ## See also
 

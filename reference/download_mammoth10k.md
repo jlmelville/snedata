@@ -39,7 +39,7 @@ Institution](https://3d.si.edu/object/3d/mammuthus-primigenius-blumbach:341c96cd
 This dataset is from [Understanding
 UMAP](https://pair-code.github.io/understanding-umap/), based on work
 originally done by [Max
-Noichl](https://github.com/MNoichl/UMAP-examples-mammoth-). It consists
+Noichl](https://github.com/MNoichl/UMAP-examples-mammoth). It consists
 of 10,000 points randomly sampled from the 50,000 point data set.
 
 ## Note
@@ -49,8 +49,7 @@ to be installed.
 
 ## See also
 
-- Max Noichl's page:
-  <https://github.com/MNoichl/UMAP-examples-mammoth->.
+- Max Noichl's page: <https://github.com/MNoichl/UMAP-examples-mammoth>.
 
 - Understanding UMAP: <https://pair-code.github.io/understanding-umap/>.
 

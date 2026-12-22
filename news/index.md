@@ -1,5 +1,50 @@
 # Changelog
 
+## snedata 0.1.0
+
+### Highlights
+
+- How well did your embedding unroll the Swiss roll? With
+  `roll <- swiss_roll(as = "list")`, give your method `roll$data` and
+  compare the result with the flat sheet in `roll$intrinsic`.
+  [`s_curve()`](https://jlmelville.github.io/snedata/reference/s_curve.md)
+  and
+  [`s_curve_hole()`](https://jlmelville.github.io/snedata/reference/s_curve_hole.md)
+  also return intrinsic coordinates with `as = "list"`.
+- Try the examples from *How to Use t-SNE Effectively*. For instance,
+  with `x <- two_clusters_data(50, as = "list")`, `x$meta$cluster` tells
+  you which Gaussian generated each point, even if the clusters overlap.
+- Download images from MNIST or CIFAR-10, or try 20 Newsgroups for text.
+  With `download_mnist(as = "list")` you can use
+  [`subset_images()`](https://jlmelville.github.io/snedata/reference/subset_images.md)
+  to select just the threes and eights, keeping the labels with the
+  pixels. Use
+  [`show_mnist_digit()`](https://jlmelville.github.io/snedata/reference/show_mnist_digit.md)
+  to see an individual digit.
+- The [datasets
+  guide](https://jlmelville.github.io/snedata/articles/datasets.html)
+  compares dataset sizes, lists optional packages and shows how to use
+  the results.
+
+### Updating from a development version
+
+- If you used `as = "matrix"` in 0.0.0.9002, use `as = "list"` and
+  extract the matrix with `x$data`, where `x` is the returned list.
+- Image lists now have class `snedata_image` and print a short summary.
+  You can still use `x$data` and `x$meta` in older saved lists. To use
+  [`subset_images()`](https://jlmelville.github.io/snedata/reference/subset_images.md)
+  with those datasets, download them again with `as = "list"`. As
+  before, `x[1]` selects the first list component.
+- The Distill circles, trefoil, orthogonal steps, random walks and
+  random jumps use the original color scale. If you recreate a plot with
+  the same seed, the colors can change but the coordinates stay the
+  same.
+- [`random_circle_cluster_data()`](https://jlmelville.github.io/snedata/reference/random_circle_cluster_data.md)
+  and
+  [`download_twenty_newsgroups()`](https://jlmelville.github.io/snedata/reference/download_twenty_newsgroups.md)
+  now use consecutive row names. Use `Id` to match Newsgroups documents
+  across subsets.
+
 ## snedata 0.0.0.9005
 
 *December 22 2026*
@@ -152,7 +197,7 @@
 
 ## snedata 0.0.0.9002
 
-*July 2 2026*: Version 0.0.9002 is released, featuring:
+*July 2 2026*
 
 - a lot of tidying up, especially around cleaning up temp files and
   network connections.
@@ -205,10 +250,10 @@ UMAP](https://pair-code.github.io/understanding-umap/).
 [QMNIST](https://github.com/facebookresearch/qmnist).
 
 *March 6 2019*. Added
-[CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html).
+[CIFAR-10](https://cave.cs.toronto.edu/kriz/cifar.html).
 
 *February 23 2019*. Added [Small
-NORB](https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/).
+NORB](https://cs.nyu.edu/~yann/data/norb-v1.0-small/).
 
 *December 14 2018*. Added
 [Kuzushiji-MNIST](https://github.com/rois-codh/kmnist).

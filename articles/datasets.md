@@ -189,7 +189,7 @@ intended use.
 
 | Dataset family | Source and citation | Terms status |
 |----|----|----|
-| MNIST | The package uses the [`fgnt/mnist` mirror](https://github.com/fgnt/mnist) of [Yann LeCun’s original files](https://yann.lecun.com/exdb/mnist/). Cite LeCun, Bottou, Bengio, and Haffner (1998), *Gradient-Based Learning Applied to Document Recognition*. | No separate dataset terms identified on the original page or mirror. |
+| MNIST | The package uses the [`fgnt/mnist` mirror](https://github.com/fgnt/mnist) of Yann LeCun’s original files. Cite LeCun, Bottou, Bengio, and Haffner (1998), [*Gradient-Based Learning Applied to Document Recognition*](https://doi.org/10.1109/5.726791). | No separate dataset terms identified on the original page or mirror. |
 | QMNIST | [Yadav and Bottou’s QMNIST repository](https://github.com/facebookresearch/qmnist) and their 2019 paper, *Cold Case: The Lost MNIST Digits*. | The upstream README states that QMNIST uses the repository’s [BSD-style license](https://github.com/facebookresearch/qmnist/blob/main/LICENSE). |
 | Fashion-MNIST | The [Fashion-MNIST repository](https://github.com/zalandoresearch/fashion-mnist) and Xiao, Rasul, and Vollgraf (2017), *Fashion-MNIST: a Novel Image Dataset for Benchmarking Machine Learning Algorithms*. | The official repository publishes an MIT license. |
 | Kuzushiji-MNIST | The [Kuzushiji-MNIST repository](https://github.com/rois-codh/kmnist) and Clanuwat et al. (2018), *Deep Learning for Classical Japanese Literature*. | The upstream README licenses the dataset and repository under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and supplies the requested attribution. |
