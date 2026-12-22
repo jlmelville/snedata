@@ -6,7 +6,7 @@ Effectively".
 ## Usage
 
 ``` r
-two_clusters_data(n, dim = 50)
+two_clusters_data(n, dim = 50, as = c("data.frame", "list"))
 ```
 
 ## Arguments
@@ -21,10 +21,17 @@ two_clusters_data(n, dim = 50)
   create clusters of different dimensionalities, with the smaller
   cluster having zeros in the extra dimensions.
 
+- as:
+
+  Return a data frame (the default) or a list.
+
 ## Value
 
-Data frame with coordinates in the `X1`, `X2` ... `Xdim` columns, and
-color in the `color` column.
+A data frame with coordinate columns `X1` through `Xdim` and a `color`
+column. With `as = "list"`, `data` is the coordinate matrix and `meta`
+is a data frame with one row per point. Its `cluster` factor identifies
+the Gaussian that generated each point, numbered from 1 in sampling
+order. Its `color` column gives the plotting colors.
 
 ## Details
 
@@ -66,4 +73,10 @@ df <- two_clusters_data(n = 50, dim = 2)
 # two clusters with 10 members each, first 10 sampled from a 3D gaussian,
 # second 10 are sampled from a 4D gaussian
 df <- two_clusters_data(n = 10, dim = c(3, 4))
+
+x <- two_clusters_data(n = 50, dim = 2, as = "list")
+# Compare the mean of the first coordinate in each cluster
+tapply(x$data[, 1], x$meta$cluster, mean)
+#>           1           2 
+#> -0.03338204  9.83747086 
 ```

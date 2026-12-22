@@ -43,6 +43,11 @@
 <h2 class="pkg-version" data-toc-text="0.0.0.9005" id="snedata-0009005">snedata 0.0.0.9005<a class="anchor" aria-label="anchor" href="#snedata-0009005"></a></h2>
 <p><em>December 22 2026</em></p>
 <ul><li>
+<code><a href="../reference/two_clusters_data.html">two_clusters_data()</a></code>, <code><a href="../reference/two_different_clusters_data.html">two_different_clusters_data()</a></code>, <code><a href="../reference/three_clusters_data.html">three_clusters_data()</a></code> and <code><a href="../reference/subset_clusters_data.html">subset_clusters_data()</a></code> now accept <code>as = "list"</code>. Use <code>data</code> for the coordinates and <code>meta$cluster</code> to identify which Gaussian generated each point.</li>
+<li>Image datasets returned with <code>as = "list"</code> now have class <code>snedata_image</code> and print a compact summary. The list fields and indexing are unchanged.</li>
+<li>
+<code><a href="../reference/subset_images.html">subset_images()</a></code> selects or reorders observations in an image dataset, keeping the pixels, labels and original IDs together.</li>
+<li>
 <code><a href="../reference/show_frey_face.html">show_frey_face()</a></code> and <code><a href="../reference/show_olivetti_face.html">show_olivetti_face()</a></code> now display faces with square pixels, no axes and a linear grayscale palette by default.</li>
 <li>The Distill circle, trefoil, orthogonal step, random walk and random jump generators now use the original fixed color scale. This changes the <code>color</code> column while preserving coordinates for a given seed.</li>
 <li>

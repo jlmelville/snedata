@@ -6,7 +6,12 @@ t-SNE Effectively".
 ## Usage
 
 ``` r
-two_different_clusters_data(n, dim = 50, scale = 10)
+two_different_clusters_data(
+  n,
+  dim = 50,
+  scale = 10,
+  as = c("data.frame", "list")
+)
 ```
 
 ## Arguments
@@ -24,10 +29,17 @@ two_different_clusters_data(n, dim = 50, scale = 10)
   Amount to reduce the standard deviation of the second cluster,
   relative to the first.
 
+- as:
+
+  Return a data frame (the default) or a list.
+
 ## Value
 
-Data frame with coordinates in the `X1`, `X2` ... `Xdim` columns, and
-color in the `color` column.
+A data frame with coordinate columns `X1` through `Xdim` and a `color`
+column. With `as = "list"`, `data` is the coordinate matrix and `meta`
+is a data frame with one row per point. Its `cluster` factor identifies
+the Gaussian that generated each point, numbered from 1 in sampling
+order. Its `color` column gives the plotting colors.
 
 ## Details
 

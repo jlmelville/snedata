@@ -49,7 +49,7 @@ Effectively".</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">two_clusters_data</span><span class="op">(</span><span class="va">n</span>, dim <span class="op">=</span> <span class="fl">50</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">two_clusters_data</span><span class="op">(</span><span class="va">n</span>, dim <span class="op">=</span> <span class="fl">50</span>, as <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"data.frame"</span>, <span class="st">"list"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -65,11 +65,18 @@ Effectively".</p>
 create clusters of different dimensionalities, with the smaller cluster
 having zeros in the extra dimensions.</p></dd>
 
+
+<dt id="arg-as">as<a class="anchor" aria-label="anchor" href="#arg-as"></a></dt>
+<dd><p>Return a data frame (the default) or a list.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Data frame with coordinates in the <code>X1</code>, <code>X2</code> ...
-<code>Xdim</code> columns, and color in the <code>color</code> column.</p>
+    <p>A data frame with coordinate columns <code>X1</code> through <code>Xdim</code> and a
+<code>color</code> column. With <code>as = "list"</code>, <code>data</code> is the coordinate matrix and
+<code>meta</code> is a data frame with one row per point. Its <code>cluster</code> factor
+identifies the Gaussian that generated each point, numbered from 1 in
+sampling order. Its <code>color</code> column gives the plotting colors.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -110,6 +117,12 @@ of 10 units. Points are colored depending on which cluster they belong to.</p>
 <span class="r-in"><span><span class="co"># two clusters with 10 members each, first 10 sampled from a 3D gaussian,</span></span></span>
 <span class="r-in"><span><span class="co"># second 10 are sampled from a 4D gaussian</span></span></span>
 <span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu">two_clusters_data</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">10</span>, dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">two_clusters_data</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">50</span>, dim <span class="op">=</span> <span class="fl">2</span>, as <span class="op">=</span> <span class="st">"list"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Compare the mean of the first coordinate in each cluster</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">data</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">x</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">cluster</span>, <span class="va">mean</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           1           2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.03338204  9.83747086 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

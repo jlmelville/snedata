@@ -76,7 +76,11 @@ Generate paths and linked or unlinked structures.
 Obtain image datasets and display individual images.
 
 - [`image-results`](https://jlmelville.github.io/snedata/reference/image-results.md)
+  [`snedata_image`](https://jlmelville.github.io/snedata/reference/image-results.md)
+  [`print.snedata_image`](https://jlmelville.github.io/snedata/reference/image-results.md)
   : Canonical image-dataset results
+- [`subset_images()`](https://jlmelville.github.io/snedata/reference/subset_images.md)
+  : Select observations from an image dataset
 - [`download_mnist()`](https://jlmelville.github.io/snedata/reference/download_mnist.md)
   : Download MNIST
 - [`download_fashion_mnist()`](https://jlmelville.github.io/snedata/reference/download_fashion_mnist.md)

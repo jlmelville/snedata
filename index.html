@@ -145,9 +145,9 @@
 <span><span class="co"># save to disk</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/save.html" class="external-link">save</a></span><span class="op">(</span><span class="va">mnist</span>, file <span class="op">=</span> <span class="st">"mnist.Rda"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># To avoid a very wide data frame and retain explicit split metadata:</span></span>
+<span><span class="co"># Keep training images and their labels together</span></span>
 <span><span class="va">mnist_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/download_mnist.html">download_mnist</a></span><span class="op">(</span>as <span class="op">=</span> <span class="st">"list"</span><span class="op">)</span></span>
-<span><span class="va">mnist_train</span> <span class="op">&lt;-</span> <span class="va">mnist_list</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="va">mnist_list</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">split</span> <span class="op">==</span> <span class="st">"training"</span>, <span class="op">]</span></span>
+<span><span class="va">mnist_train</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/subset_images.html">subset_images</a></span><span class="op">(</span><span class="va">mnist_list</span>, <span class="va">mnist_list</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">split</span> <span class="op">==</span> <span class="st">"training"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># download the original Isomap Swiss Roll dataset from the Internet Archive</span></span>
 <span><span class="co"># requires the optional R.matlab package</span></span>

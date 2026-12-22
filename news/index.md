@@ -4,6 +4,19 @@
 
 *December 22 2026*
 
+- [`two_clusters_data()`](https://jlmelville.github.io/snedata/reference/two_clusters_data.md),
+  [`two_different_clusters_data()`](https://jlmelville.github.io/snedata/reference/two_different_clusters_data.md),
+  [`three_clusters_data()`](https://jlmelville.github.io/snedata/reference/three_clusters_data.md)
+  and
+  [`subset_clusters_data()`](https://jlmelville.github.io/snedata/reference/subset_clusters_data.md)
+  now accept `as = "list"`. Use `data` for the coordinates and
+  `meta$cluster` to identify which Gaussian generated each point.
+- Image datasets returned with `as = "list"` now have class
+  `snedata_image` and print a compact summary. The list fields and
+  indexing are unchanged.
+- [`subset_images()`](https://jlmelville.github.io/snedata/reference/subset_images.md)
+  selects or reorders observations in an image dataset, keeping the
+  pixels, labels and original IDs together.
 - [`show_frey_face()`](https://jlmelville.github.io/snedata/reference/show_frey_face.md)
   and
   [`show_olivetti_face()`](https://jlmelville.github.io/snedata/reference/show_olivetti_face.md)

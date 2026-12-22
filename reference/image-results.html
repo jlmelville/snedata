@@ -59,7 +59,13 @@ containing the dataset name and acquisition URL.</p>
 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Metadata names are lower case: <code>label</code>, <code>description</code>, <code>split</code>, <code>id</code>,
+    <p>The list has class <code>snedata_image</code>. Printing it shows the dataset name,
+matrix dimensions (observations by features), image dimensions, channel
+order, split counts when available, and metadata columns. For a result
+<code>x</code>, use <code>x$data</code> to access the pixels and <code>x$meta</code> for the matching metadata.
+Ordinary list indexing applies, so <code>x[1]</code> selects the first component.
+Use <code><a href="subset_images.html">subset_images()</a></code> to select observations and their metadata together.</p>
+<p>Metadata names are lower case: <code>label</code>, <code>description</code>, <code>split</code>, <code>id</code>,
 <code>object</code>, and <code>pose</code> are used when applicable. Dataset-specific source fields
 remain in <code>meta</code>. <code>split</code> records train/test identity explicitly. The legacy
 data-frame result remains available with <code>as = "data.frame"</code> and retains its
