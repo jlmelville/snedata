@@ -285,8 +285,12 @@ s_curve <- function(
   x <- sin(tt)
   y <- 2.0 * stats::runif(n = n_samples)
   z <- sign(tt) * (cos(tt) - 1)
+  strip_result(x, y, z, tt, noise, as)
+}
+
+strip_result <- function(x, y, z, tt, noise, as) {
   noiseless <- cbind(x, y, z)
-  data <- noiseless + noise * stats::rnorm(n_samples * 3)
+  data <- noiseless + noise * stats::rnorm(nrow(noiseless) * 3)
   color <- linear_color_map(tt)
   if (as == "data.frame") {
     return(data.frame(data, color, stringsAsFactors = FALSE))
@@ -352,6 +356,79 @@ s_curve_hole <- function(
     x
   }
   if (as == "list") lapply(scurve, retain) else retain(scurve)
+}
+
+#' Hairpin data set.
+#'
+#' Fold a rectangular strip back on itself. Plot `x` against `z` to see
+#' the two parallel faces and the turn that joins them. Color follows the
+#' distance along the strip.
+#'
+#' Points are sampled uniformly on a flat strip of length 1.3 and width 0.32.
+#' By default the turn is a semicircle. Increasing `separation` inserts a
+#' straight section of length `separation - 2 * radius` between two quarter
+#' circles. The turn uses `pi * radius` units of strip plus the length of
+#' the straight section. The two flat faces share the rest equally.
+#'
+#' To bend the same strip in different ways, reset the seed before each
+#' call and change only `radius` and `separation`. Each point keeps its
+#' position on the unrolled strip, its color and its noise.
+#'
+#' @inheritParams swiss_roll
+#' @param radius Positive radius of each quarter circle.
+#' @param separation Distance between the flat faces. Must be at least
+#'   twice `radius`. The turn must leave room for both faces.
+#' @param noise Standard deviation of independent Gaussian noise added to
+#'   each coordinate after bending. Set to zero for a clean strip.
+#' @return By default, a data frame with `x`, `y`, `z` and `color` columns.
+#'   With `as = "list"`, each component has one row per sample.
+#'   * `data` is the observed three-column coordinate matrix.
+#'   * `intrinsic` is the unrolled two-column matrix of signed distance
+#'     `t` along the strip from its midpoint and height `y` across it.
+#'   * `meta` is a data frame with `t`, `y` and `color`.
+#'   * `noiseless` is the three-column coordinate matrix before adding noise.
+#' @examples
+#' # Keep the default gap but make the corners sharper.
+#' set.seed(42)
+#' sharp <- hairpin(
+#'   radius = 0.014,
+#'   separation = 0.180
+#' )
+#' with(sharp, plot(x, z, col = color, pch = 16, asp = 1))
+#' @export
+hairpin <- function(
+  n = 4000,
+  radius = 0.09,
+  separation = 2 * radius,
+  noise = 0.003,
+  as = c("data.frame", "list")
+) {
+  as <- match.arg(as)
+  n <- positive_integer_scalar(n, "n")
+  radius <- positive_finite_scalar(radius, "radius")
+  separation <- positive_finite_scalar(separation, "separation")
+  noise <- nonnegative_finite_scalar(noise, "noise")
+
+  half_length <- 1.3 / 2
+  half_straight <- separation / 2 - radius
+  half_turn <- half_straight + pi * radius / 2
+  if (half_straight < 0) {
+    stop("separation must be at least twice the radius", call. = FALSE)
+  }
+  if (half_turn >= half_length) {
+    stop("The turn must leave room for both flat faces", call. = FALSE)
+  }
+
+  tt <- half_length * stats::runif(n, min = -1, max = 1)
+  y <- stats::runif(n, max = 0.32)
+
+  # From the midpoint, travel along the straight section, around a
+  # quarter circle, then along a flat face in the negative x direction.
+  straight <- pmax(-half_straight, pmin(half_straight, tt))
+  angle <- pmax(-pi / 2, pmin(pi / 2, (tt - straight) / radius))
+  x <- radius * cos(angle) - pmax(0, abs(tt) - half_turn)
+  z <- straight + radius * sin(angle)
+  strip_result(x, y, z, tt, noise, as)
 }
 
 #' 2D Curve Dataset.

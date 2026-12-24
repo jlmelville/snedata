@@ -25,6 +25,7 @@ reference:
       - swiss_roll
       - s_curve
       - s_curve_hole
+      - hairpin
       - curve2d
       - ortho_curve
       - taspheres
