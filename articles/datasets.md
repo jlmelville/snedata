@@ -11,7 +11,7 @@ the full catalogue and argument details.
 
 | Choose this when you need… | Dataset family | Representative functions | Acquisition and scale |
 |----|----|----|----|
-| A simple manifold or curve with a controllable sample size | Basic synthetic data | [`sphere()`](https://jlmelville.github.io/snedata/reference/sphere.md), [`ball()`](https://jlmelville.github.io/snedata/reference/ball.md), [`helix()`](https://jlmelville.github.io/snedata/reference/helix.md), [`swiss_roll()`](https://jlmelville.github.io/snedata/reference/swiss_roll.md), [`s_curve()`](https://jlmelville.github.io/snedata/reference/s_curve.md) | Generated locally; choose the number of rows. |
+| A simple manifold or curve with a controllable sample size | Basic synthetic data | [`sphere()`](https://jlmelville.github.io/snedata/reference/sphere.md), [`ball()`](https://jlmelville.github.io/snedata/reference/ball.md), [`helix()`](https://jlmelville.github.io/snedata/reference/helix.md), [`swiss_roll()`](https://jlmelville.github.io/snedata/reference/swiss_roll.md), [`s_curve()`](https://jlmelville.github.io/snedata/reference/s_curve.md), [`hairpin()`](https://jlmelville.github.io/snedata/reference/hairpin.md) | Generated locally; choose the number of rows. |
 | Cluster and geometry stress tests from *How to Use t-SNE Effectively* | Distill t-SNE simulations | [`gaussian_data()`](https://jlmelville.github.io/snedata/reference/gaussian_data.md), [`two_clusters_data()`](https://jlmelville.github.io/snedata/reference/two_clusters_data.md), [`random_walk()`](https://jlmelville.github.io/snedata/reference/random_walk.md), [`trefoil_data()`](https://jlmelville.github.io/snedata/reference/trefoil_data.md) | Generated locally; choose the number of rows. |
 | Paper-derived topology or hierarchy examples | PaCMAP and topological examples | [`s_curve_hole()`](https://jlmelville.github.io/snedata/reference/s_curve_hole.md), [`curve2d()`](https://jlmelville.github.io/snedata/reference/curve2d.md), [`synthetic_hierarchical_data()`](https://jlmelville.github.io/snedata/reference/synthetic_hierarchical_data.md), [`taspheres()`](https://jlmelville.github.io/snedata/reference/taspheres.md) | Generated locally; size is controlled by function arguments. |
 | A fixed 3D point cloud for embedding experiments | Mammoth point clouds | [`download_mammoth10k()`](https://jlmelville.github.io/snedata/reference/download_mammoth10k.md), [`download_mammoth50k()`](https://jlmelville.github.io/snedata/reference/download_mammoth50k.md) | Downloaded JSON; 10,000 or 50,000 rows. |
@@ -123,6 +123,53 @@ The S-curve generators also return `noiseless` coordinates. For
 [`s_curve_hole()`](https://jlmelville.github.io/snedata/reference/s_curve_hole.md)
 the unrolling can place two points close together even when a path on
 the surface has to go around the hole.
+
+## Compare three hairpins
+
+Fold a strip back on itself and you can bring its two ends quite close
+together. If your embedding puts them next to each other, did it take a
+shortcut across the gap? Or did it have trouble following the turn?
+
+Let’s bend the same strip three ways. Resetting the seed keeps each of
+the 4,000 points in the same place on the unrolled strip and adds the
+same noise to its three coordinates after bending.
+
+``` r
+
+set.seed(42)
+wide <- hairpin(as = "list")
+set.seed(42)
+tight <- hairpin(
+  radius = 0.014,
+  as = "list"
+)
+set.seed(42)
+sharp <- hairpin(
+  radius = 0.014,
+  separation = 0.180,
+  as = "list"
+)
+```
+
+![Three x-z cross-sections on the same scale. The wide bend has a round
+end. The tight bend brings the two faces close together. The wide, sharp
+bend has two small rounded corners joined by a straight
+line.](datasets_files/figure-html/hairpin-sections-1.png)
+
+Follow the colors along each strip. The third hairpin has the gap of the
+first and the bend radius of the second.
+
+Embed `wide$data`, `tight$data` and `sharp$data` separately. You can use
+`wide$intrinsic` as the reference for all three. Compare the tight bend
+with the wide, sharp one. Does widening the gap from 0.028 to 0.180 get
+rid of neighbors from the opposite face? Now compare the two wide bends.
+Can you still follow the colors around both sharp corners without a
+break?
+
+The strip is always 1.3 units long. In the last example, a straight
+section of length 0.152 separates the two quarter circles. The flat
+faces are shorter than in the tight bend, and fewer points lie on the
+curves than in the wide semicircle.
 
 ## Work with downloaded images
 

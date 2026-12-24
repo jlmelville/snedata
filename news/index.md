@@ -2,6 +2,12 @@
 
 ## snedata 0.1.0.9000 (development version)
 
+- With
+  [`hairpin()`](https://jlmelville.github.io/snedata/reference/hairpin.md),
+  fold the same strip into a wide or tight bend. Set `separation` to
+  widen the gap between the faces while keeping the bend radius fixed.
+  Use `as = "list"` to get the unrolled coordinates.
+
 ## snedata 0.1.0
 
 ### Highlights

@@ -168,6 +168,8 @@ Generate points on simple shapes, curves, and manifolds.
   : S-curve data set.
 - [`s_curve_hole()`](https://jlmelville.github.io/snedata/reference/s_curve_hole.md)
   : S-curve with a hole data set.
+- [`hairpin()`](https://jlmelville.github.io/snedata/reference/hairpin.md)
+  : Hairpin data set.
 - [`curve2d()`](https://jlmelville.github.io/snedata/reference/curve2d.md)
   : 2D Curve Dataset.
 - [`ortho_curve()`](https://jlmelville.github.io/snedata/reference/ortho_curve.md)

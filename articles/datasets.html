@@ -96,7 +96,8 @@ catalogue and argument details.</p>
 <td>Basic synthetic data</td>
 <td>
 <code><a href="../reference/sphere.html">sphere()</a></code>, <code><a href="../reference/ball.html">ball()</a></code>, <code><a href="../reference/helix.html">helix()</a></code>,
-<code><a href="../reference/swiss_roll.html">swiss_roll()</a></code>, <code><a href="../reference/s_curve.html">s_curve()</a></code>
+<code><a href="../reference/swiss_roll.html">swiss_roll()</a></code>, <code><a href="../reference/s_curve.html">s_curve()</a></code>,
+<code><a href="../reference/hairpin.html">hairpin()</a></code>
 </td>
 <td>Generated locally; choose the number of rows.</td>
 </tr>
@@ -282,6 +283,48 @@ points close together even when a path on the surface has to go around
 the hole.</p>
 </div>
 <div class="section level2">
+<h2 id="compare-three-hairpins">Compare three hairpins<a class="anchor" aria-label="anchor" href="#compare-three-hairpins"></a>
+</h2>
+<p>Fold a strip back on itself and you can bring its two ends quite
+close together. If your embedding puts them next to each other, did it
+take a shortcut across the gap? Or did it have trouble following the
+turn?</p>
+<p>Let’s bend the same strip three ways. Resetting the seed keeps each
+of the 4,000 points in the same place on the unrolled strip and adds the
+same noise to its three coordinates after bending.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">wide</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hairpin.html">hairpin</a></span><span class="op">(</span>as <span class="op">=</span> <span class="st">"list"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">tight</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hairpin.html">hairpin</a></span><span class="op">(</span></span>
+<span>  radius <span class="op">=</span> <span class="fl">0.014</span>,</span>
+<span>  as <span class="op">=</span> <span class="st">"list"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">sharp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hairpin.html">hairpin</a></span><span class="op">(</span></span>
+<span>  radius <span class="op">=</span> <span class="fl">0.014</span>,</span>
+<span>  separation <span class="op">=</span> <span class="fl">0.180</span>,</span>
+<span>  as <span class="op">=</span> <span class="st">"list"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="datasets_files/figure-html/hairpin-sections-1.png" class="r-plt" alt="Three x-z cross-sections on the same scale. The wide bend has a round end. The tight bend brings the two faces close together. The wide, sharp bend has two small rounded corners joined by a straight line." width="672"><p class="caption">
+Follow the colors along each strip. The third hairpin has the gap of the
+first and the bend radius of the second.
+</p>
+</div>
+<p>Embed <code>wide$data</code>, <code>tight$data</code> and
+<code>sharp$data</code> separately. You can use
+<code>wide$intrinsic</code> as the reference for all three. Compare the
+tight bend with the wide, sharp one. Does widening the gap from 0.028 to
+0.180 get rid of neighbors from the opposite face? Now compare the two
+wide bends. Can you still follow the colors around both sharp corners
+without a break?</p>
+<p>The strip is always 1.3 units long. In the last example, a straight
+section of length 0.152 separates the two quarter circles. The flat
+faces are shorter than in the tight bend, and fewer points lie on the
+curves than in the wide semicircle.</p>
+</div>
+<div class="section level2">
 <h2 id="work-with-downloaded-images">Work with downloaded images<a class="anchor" aria-label="anchor" href="#work-with-downloaded-images"></a>
 </h2>
 <p>The MNIST-family, CIFAR-10, Small NORB, COIL and Isomap Faces
@@ -294,7 +337,7 @@ image pair for Small NORB. Each row has a matching row in
 reference</a> documents the complete schema.</p>
 <p>The following workflow requires network access and is not run while
 this article is built.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mnist</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_mnist.html">download_mnist</a></span><span class="op">(</span></span>
 <span>  split <span class="op">=</span> <span class="st">"training"</span>,</span>
 <span>  as <span class="op">=</span> <span class="st">"list"</span></span>
@@ -313,7 +356,7 @@ table.</p>
 embedding by one of these variables to see what it captures.</p>
 <p>To reuse a download in another R session, save the whole result so
 the labels and split information stay with the pixels.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">mnist</span>, <span class="st">"mnist.rds"</span><span class="op">)</span></span>
 <span><span class="va">mnist</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"mnist.rds"</span><span class="op">)</span></span></code></pre></div>
 </div>
