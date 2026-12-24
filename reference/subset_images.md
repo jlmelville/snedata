@@ -15,8 +15,9 @@ subset_images(x, rows)
 
   A [canonical image
   result](https://jlmelville.github.io/snedata/reference/image-results.md)
-  of class `snedata_image` returned by an image downloader with
-  `as = "list"`.
+  of class `snedata_image` returned by
+  [`letter_a()`](https://jlmelville.github.io/snedata/reference/letter_a.md)
+  or an image downloader with `as = "list"`.
 
 - rows:
 

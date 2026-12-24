@@ -83,6 +83,8 @@ Obtain image datasets and display individual images.
   : Canonical image-dataset results
 - [`subset_images()`](https://jlmelville.github.io/snedata/reference/subset_images.md)
   : Select observations from an image dataset
+- [`letter_a()`](https://jlmelville.github.io/snedata/reference/letter_a.md)
+  : Rotating and resizing the letter A
 - [`download_mnist()`](https://jlmelville.github.io/snedata/reference/download_mnist.md)
   : Download MNIST
 - [`download_fashion_mnist()`](https://jlmelville.github.io/snedata/reference/download_fashion_mnist.md)

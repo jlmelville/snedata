@@ -1,10 +1,12 @@
 # Canonical image-dataset results
 
-Image downloaders accept `as = "list"` to return one shared, shallow
-structure. It has `data`, a matrix with one observation per row (an
-image item or multi-camera observation); `meta`, a data frame with
-matching rows; `image_dim`, named image dimensions; `channel_order`; and
-`source`, a list containing the dataset name and acquisition URL.
+[`letter_a()`](https://jlmelville.github.io/snedata/reference/letter_a.md)
+and image downloaders called with `as = "list"` share one structure. It
+has `data`, a matrix with one observation per row (an image item or
+multi-camera observation); `meta`, a data frame with matching rows;
+`image_dim`, named image dimensions; `channel_order`; and `source`, a
+list containing the dataset name and a URL for the download or
+reference.
 
 ## Details
 
@@ -20,5 +22,5 @@ to select observations and their metadata together.
 Metadata names are lower case: `label`, `description`, `split`, `id`,
 `object`, and `pose` are used when applicable. Dataset-specific source
 fields remain in `meta`. `split` records train/test identity explicitly.
-The legacy data-frame result remains available with `as = "data.frame"`
-and retains its historical column names.
+The downloaders also offer the legacy data frame with
+`as = "data.frame"`.

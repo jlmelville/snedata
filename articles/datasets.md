@@ -12,6 +12,7 @@ the full catalogue and argument details.
 | Choose this when you need… | Dataset family | Representative functions | Acquisition and scale |
 |----|----|----|----|
 | A simple manifold or curve with a controllable sample size | Basic synthetic data | [`sphere()`](https://jlmelville.github.io/snedata/reference/sphere.md), [`ball()`](https://jlmelville.github.io/snedata/reference/ball.md), [`helix()`](https://jlmelville.github.io/snedata/reference/helix.md), [`swiss_roll()`](https://jlmelville.github.io/snedata/reference/swiss_roll.md), [`s_curve()`](https://jlmelville.github.io/snedata/reference/s_curve.md), [`hairpin()`](https://jlmelville.github.io/snedata/reference/hairpin.md) | Generated locally; choose the number of rows. |
+| Images with known angles and sizes | Rotating and resizing letter A | [`letter_a()`](https://jlmelville.github.io/snedata/reference/letter_a.md) | Generated locally. 888 grayscale images, or 771 with `hole = TRUE`, each 120 by 120 pixels. |
 | Cluster and geometry stress tests from *How to Use t-SNE Effectively* | Distill t-SNE simulations | [`gaussian_data()`](https://jlmelville.github.io/snedata/reference/gaussian_data.md), [`two_clusters_data()`](https://jlmelville.github.io/snedata/reference/two_clusters_data.md), [`random_walk()`](https://jlmelville.github.io/snedata/reference/random_walk.md), [`trefoil_data()`](https://jlmelville.github.io/snedata/reference/trefoil_data.md) | Generated locally; choose the number of rows. |
 | Paper-derived topology or hierarchy examples | PaCMAP and topological examples | [`s_curve_hole()`](https://jlmelville.github.io/snedata/reference/s_curve_hole.md), [`curve2d()`](https://jlmelville.github.io/snedata/reference/curve2d.md), [`synthetic_hierarchical_data()`](https://jlmelville.github.io/snedata/reference/synthetic_hierarchical_data.md), [`taspheres()`](https://jlmelville.github.io/snedata/reference/taspheres.md) | Generated locally; size is controlled by function arguments. |
 | A fixed 3D point cloud for embedding experiments | Mammoth point clouds | [`download_mammoth10k()`](https://jlmelville.github.io/snedata/reference/download_mammoth10k.md), [`download_mammoth50k()`](https://jlmelville.github.io/snedata/reference/download_mammoth50k.md) | Downloaded JSON; 10,000 or 50,000 rows. |
@@ -170,6 +171,51 @@ The strip is always 1.3 units long. In the last example, a straight
 section of length 0.152 separates the two quarter circles. The flat
 faces are shorter than in the tight bend, and fewer points lie on the
 curves than in the wide semicircle.
+
+## Rotate and resize the letter A
+
+Can you tell how far an A has turned and how big it is from its pixels?
+What happens if you leave out all the nearly upright, medium-sized As?
+Let’s try the idea from [Figure 4 of Budninskiy et
+al. (2018)](https://arxiv.org/pdf/1806.09039#page=4) with a letter we
+can draw ourselves.
+
+``` r
+
+a <- letter_a()
+partial <- letter_a(hole = TRUE)
+dim(a$data)
+```
+
+    ## [1]   888 14400
+
+``` r
+
+dim(partial$data)
+```
+
+    ## [1]   771 14400
+
+![Two grids of capital As. From left to right the letters lean right,
+stand upright and lean left. They increase in size from bottom to top.
+The second grid has a rectangular gap in the
+middle.](datasets_files/figure-html/letter-a-poses-1.png)
+
+A sample of the input images at their known angles and sizes. The same
+letters occupy the same positions in both panels.
+
+With `hole = TRUE`, we leave out the 117 images with angles from -12 to
+12 degrees and scales from 0.6 to 0.8, including the boundaries. The
+remaining 771 keep their original IDs. For example,
+`partial$meta$id[272]` is 285, so row 272 of `partial$data` has exactly
+the same pixels as row 285 of `a$data`. To try a different hole, use
+[`subset_images()`](https://jlmelville.github.io/snedata/reference/subset_images.md)
+on `a`.
+
+Give your embedding method just the pixels in `a$data`, then run it
+again on `partial$data`. Color each map by `angle` and then by `scale`
+from the matching `meta`. Can you still follow both changes around the
+hole?
 
 ## Work with downloaded images
 

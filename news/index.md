@@ -2,6 +2,11 @@
 
 ## snedata 0.1.0.9000 (development version)
 
+- [`letter_a()`](https://jlmelville.github.io/snedata/reference/letter_a.md)
+  draws 888 images of a rotating and resizing capital A. Use
+  `letter_a(hole = TRUE)` to leave out 117 nearly upright, medium-sized
+  letters while keeping the original IDs of the remaining images. Embed
+  the pixels, then use the known angles and sizes to check the map.
 - With
   [`hairpin()`](https://jlmelville.github.io/snedata/reference/hairpin.md),
   fold the same strip into a wide or tight bend. Set `separation` to
