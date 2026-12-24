@@ -13,6 +13,7 @@ argument details.
 | Choose this when you need... | Dataset family | Representative functions | Acquisition and scale |
 | --- | --- | --- | --- |
 | A simple manifold or curve with a controllable sample size | Basic synthetic data | `sphere()`, `ball()`, `helix()`, `swiss_roll()`, `s_curve()`, `hairpin()` | Generated locally; choose the number of rows. |
+| Images with known angles and sizes | Rotating and resizing letter A | `letter_a()` | Generated locally. 888 grayscale images, or 771 with `hole = TRUE`, each 120 by 120 pixels. |
 | Cluster and geometry stress tests from *How to Use t-SNE Effectively* | Distill t-SNE simulations | `gaussian_data()`, `two_clusters_data()`, `random_walk()`, `trefoil_data()` | Generated locally; choose the number of rows. |
 | Paper-derived topology or hierarchy examples | PaCMAP and topological examples | `s_curve_hole()`, `curve2d()`, `synthetic_hierarchical_data()`, `taspheres()` | Generated locally; size is controlled by function arguments. |
 | A fixed 3D point cloud for embedding experiments | Mammoth point clouds | `download_mammoth10k()`, `download_mammoth50k()` | Downloaded JSON; 10,000 or 50,000 rows. |
@@ -168,6 +169,60 @@ The strip is always 1.3 units long. In the last example, a straight
 section of length 0.152 separates the two quarter circles. The flat faces
 are shorter than in the tight bend, and fewer points lie on the curves
 than in the wide semicircle.
+
+## Rotate and resize the letter A
+
+Can you tell how far an A has turned and how big it is from its pixels?
+What happens if you leave out all the nearly upright, medium-sized As?
+Let's try the idea from [Figure 4 of Budninskiy et al. (2018)](https://arxiv.org/pdf/1806.09039#page=4)
+with a letter we can draw ourselves.
+
+```{r letter-a}
+a <- letter_a()
+partial <- letter_a(hole = TRUE)
+dim(a$data)
+dim(partial$data)
+```
+
+```{r letter-a-poses, echo=FALSE, fig.width=8, fig.height=3.5, fig.alt="Two grids of capital As. From left to right the letters lean right, stand upright and lean left. They increase in size from bottom to top. The second grid has a rectangular gap in the middle.", fig.cap="A sample of the input images at their known angles and sizes. The same letters occupy the same positions in both panels."}
+old <- par(mfrow = c(1, 2), mar = c(3, 3, 2, 0.5), mgp = c(1.7, 0.5, 0))
+for (images in list(a, partial)) {
+  poses <- images$meta
+  plot(
+    poses$angle,
+    poses$scale,
+    type = "n",
+    xlim = c(-42, 42),
+    ylim = c(0.36, 1.07),
+    asp = 100,
+    xlab = "Angle (degrees)",
+    ylab = "Scale",
+    main = paste(nrow(poses), "images")
+  )
+  keep <- with(
+    poses,
+    angle %% 12 == 0 & scale %in% c(0.425, 0.55, 0.7, 0.85, 1)
+  )
+  for (i in which(keep)) {
+    x <- poses$angle[i]
+    y <- poses$scale[i]
+    pixels <- matrix(images$data[i, ], nrow = 120)
+    rasterImage(as.raster(pixels, max = 255), x - 6, y - 0.06, x + 6, y + 0.06)
+  }
+}
+par(old)
+```
+
+With `hole = TRUE`, we leave out the 117 images with angles from -12 to
+12 degrees and scales from 0.6 to 0.8, including the boundaries. The
+remaining 771 keep their original IDs. For example, `partial$meta$id[272]`
+is 285, so row 272 of `partial$data` has exactly the same pixels as row
+285 of `a$data`. To try a different hole, use `subset_images()` on `a`.
+
+Give your embedding method just the pixels in `a$data`, then run it
+again on `partial$data`. Color each map by `angle` and then by `scale`
+from the matching `meta`. Can you still follow both changes around the
+hole?
 
 ## Work with downloaded images
 

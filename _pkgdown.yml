@@ -59,6 +59,7 @@ reference:
     contents:
       - image-results
       - subset_images
+      - letter_a
       - download_mnist
       - download_fashion_mnist
       - download_kuzushiji_mnist
