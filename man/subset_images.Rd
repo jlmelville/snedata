@@ -8,7 +8,7 @@ subset_images(x, rows)
 }
 \arguments{
 \item{x}{A \link[=image-results]{canonical image result} of class \code{snedata_image}
-returned by an image downloader with \code{as = "list"}.}
+returned by \code{\link[=letter_a]{letter_a()}} or an image downloader with \code{as = "list"}.}
 
 \item{rows}{A vector of distinct positive integer row positions in \code{x},
 or a logical vector with one \code{TRUE} or \code{FALSE} per observation. Missing
