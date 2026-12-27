@@ -6,11 +6,11 @@
 \alias{print.snedata_image}
 \title{Canonical image-dataset results}
 \description{
-Image downloaders accept \code{as = "list"} to return one shared, shallow
+\code{\link[=letter_a]{letter_a()}} and image downloaders called with \code{as = "list"} share one
 structure. It has \code{data}, a matrix with one observation per row (an image
 item or multi-camera observation); \code{meta}, a data frame with matching rows;
 \code{image_dim}, named image dimensions; \code{channel_order}; and \code{source}, a list
-containing the dataset name and acquisition URL.
+containing the dataset name and a URL for the download or reference.
 }
 \details{
 The list has class \code{snedata_image}. Printing it shows the dataset name,
@@ -22,8 +22,7 @@ Use \code{\link[=subset_images]{subset_images()}} to select observations and the
 
 Metadata names are lower case: \code{label}, \code{description}, \code{split}, \code{id},
 \code{object}, and \code{pose} are used when applicable. Dataset-specific source fields
-remain in \code{meta}. \code{split} records train/test identity explicitly. The legacy
-data-frame result remains available with \code{as = "data.frame"} and retains its
-historical column names.
+remain in \code{meta}. \code{split} records train/test identity explicitly. The
+downloaders also offer the legacy data frame with \code{as = "data.frame"}.
 }
 \keyword{datasets}

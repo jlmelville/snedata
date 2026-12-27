@@ -1,10 +1,10 @@
 #' Canonical image-dataset results
 #'
-#' Image downloaders accept `as = "list"` to return one shared, shallow
+#' [letter_a()] and image downloaders called with `as = "list"` share one
 #' structure. It has `data`, a matrix with one observation per row (an image
 #' item or multi-camera observation); `meta`, a data frame with matching rows;
 #' `image_dim`, named image dimensions; `channel_order`; and `source`, a list
-#' containing the dataset name and acquisition URL.
+#' containing the dataset name and a URL for the download or reference.
 #'
 #' The list has class `snedata_image`. Printing it shows the dataset name,
 #' matrix dimensions (observations by features), image dimensions, channel
@@ -15,9 +15,8 @@
 #'
 #' Metadata names are lower case: `label`, `description`, `split`, `id`,
 #' `object`, and `pose` are used when applicable. Dataset-specific source fields
-#' remain in `meta`. `split` records train/test identity explicitly. The legacy
-#' data-frame result remains available with `as = "data.frame"` and retains its
-#' historical column names.
+#' remain in `meta`. `split` records train/test identity explicitly. The
+#' downloaders also offer the legacy data frame with `as = "data.frame"`.
 #'
 #' @name image-results
 #' @aliases snedata_image print.snedata_image
@@ -30,7 +29,7 @@ NULL
 #' contains a complete observation, including both cameras for Small NORB.
 #'
 #' @param x A [canonical image result][image-results] of class `snedata_image`
-#'   returned by an image downloader with `as = "list"`.
+#'   returned by [letter_a()] or an image downloader with `as = "list"`.
 #' @param rows A vector of distinct positive integer row positions in `x`,
 #'   or a logical vector with one `TRUE` or `FALSE` per observation. Missing
 #'   values are not allowed. Use `integer(0)` to select no observations.
