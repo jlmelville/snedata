@@ -108,6 +108,7 @@ source_package_files <- function(source_dir) {
       "norb.R",
       "coil.R",
       "ng20.R",
+      "1000-genomes.R",
       "isomap.R",
       "mammoth.R"
     )
@@ -165,6 +166,7 @@ norb_asset_rows <- function(env, split) {
 }
 
 expected_source_urls <- function(env) {
+  genomes <- env$genomes_spec()$urls
   rows <- list(
     mnist_asset_rows(env, "MNIST", "download_mnist"),
     mnist_asset_rows(env, "Fashion-MNIST", "download_fashion_mnist"),
@@ -180,6 +182,7 @@ expected_source_urls <- function(env) {
     make_row("COIL-20", "archive", env$coil20_spec()$url),
     make_row("COIL-100", "archive", env$coil100_spec()$url),
     make_row("20 Newsgroups", "archive", env$newsgroups_url),
+    make_row("1000 Genomes", names(genomes), genomes),
     make_row(
       "Isomap",
       "swiss roll",

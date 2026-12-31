@@ -278,6 +278,15 @@ download_asset <- function(url, destfile, verbose = FALSE, timeout = 1800) {
   invisible(destfile)
 }
 
+verify_sha256 <- function(path, expected, asset) {
+  if ("sha256sum" %in% getNamespaceExports("tools")) {
+    sha256sum <- getExportedValue("tools", "sha256sum")
+    if (!identical(unname(sha256sum(path)), expected)) {
+      stop(asset, " failed SHA-256 verification", call. = FALSE)
+    }
+  }
+}
+
 normalize_tar_entry <- function(entry) {
   entry <- gsub("\\\\", "/", entry)
   entry <- sub("^\\./+", "", entry)

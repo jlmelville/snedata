@@ -79,12 +79,13 @@ reference:
       - olivetti_faces
       - show_olivetti_face
   - title: Other downloaded datasets
-    desc: Obtain point clouds, the Isomap Swiss roll, and text documents.
+    desc: Obtain point clouds, the Isomap Swiss roll, text documents and genotypes.
     contents:
       - download_mammoth10k
       - download_mammoth50k
       - download_isomap_swiss_roll
       - download_twenty_newsgroups
+      - download_1000_genomes
   - title: Package overview
     contents:
       - snedata

@@ -25,6 +25,9 @@ Small NORB	testing metadata	https://cs.nyu.edu/~ylclab/data/norb-v1.0-small/smal
 COIL-20	archive	https://cave.cs.columbia.edu/old/databases/SLAM_coil-20_coil-100/coil-20/coil-20-proc.zip
 COIL-100	archive	https://cave.cs.columbia.edu/old/databases/SLAM_coil-20_coil-100/coil-100/coil-100.zip
 20 Newsgroups	archive	https://ndownloader.figshare.com/files/5975967
+1000 Genomes	panel	https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/supporting/hd_genotype_chip/affy_samples.20141118.panel
+1000 Genomes	populations	https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase3/20131219.populations.tsv
+1000 Genomes	vcf	https://1000genomes.s3.amazonaws.com/release/20130502/supporting/hd_genotype_chip/ALL.wgs.nhgri_coriell_affy_6.20140825.genotypes_has_ped.vcf.gz
 Isomap	swiss roll	https://web.archive.org/web/20151031205619id_/http://web.mit.edu/cocosci/isomap/swiss_roll_data.mat
 Isomap	faces	https://raw.githubusercontent.com/Mashimo/datascience/85cd93b9159edb906bf025eadd8aa1b648277ebc/datasets/face_data.mat
 Mammoth	10k	https://raw.githubusercontent.com/PAIR-code/understanding-umap/master/raw_data/mammoth_3d.json

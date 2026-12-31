@@ -130,13 +130,11 @@ newsgroups_url <- "https://ndownloader.figshare.com/files/5975967"
 
 # Digest published in scikit-learn's sklearn/datasets/_twenty_newsgroups.py.
 verify_newsgroups_archive <- function(path) {
-  if ("sha256sum" %in% getNamespaceExports("tools")) {
-    sha256sum <- getExportedValue("tools", "sha256sum")
-    expected <- "8f1b2514ca22a5ade8fbb9cfa5727df95fa587f4c87b786e15c759fa66d95610"
-    if (!identical(unname(sha256sum(path)), expected)) {
-      stop("20 Newsgroups archive failed SHA-256 verification", call. = FALSE)
-    }
-  }
+  verify_sha256(
+    path,
+    "8f1b2514ca22a5ade8fbb9cfa5727df95fa587f4c87b786e15c759fa66d95610",
+    "20 Newsgroups archive"
+  )
 }
 
 newsgroup_levels <- c(

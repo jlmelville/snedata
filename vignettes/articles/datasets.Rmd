@@ -22,6 +22,7 @@ argument details.
 | Stereo views that vary object, pose, and lighting | Small NORB | `download_norb_small()`, `show_norb_object()` | Downloaded; 48,600 image pairs. The complete list result's pixel matrix uses about 3.34 GiB. |
 | Multiple poses of individual objects | COIL object images | `download_coil20()`, `download_coil100()`, `show_coil_object()` | Downloaded; 1,440 or 7,200 images. Requires `png`; the COIL-100 list pixel matrix uses about 2.64 GiB. |
 | Text documents for an embedding pipeline | 20 Newsgroups | `download_twenty_newsgroups()` | Downloaded; 18,846 documents. Preprocess with tools such as `tm` or `tidytext`. |
+| Genotypes with population labels and missing values | 1000 Genomes | `download_1000_genomes()` | About 747 MiB to download. 3,450 samples and 868 variants. |
 | A small face-image collection | Frey and Olivetti faces | `frey_faces()`, `olivetti_faces()` | Supplied by the suggested `RnavGraphImageData` package; 1,965 or 400 images. |
 | The original data used in historical Isomap examples | Isomap datasets | `download_isomap_swiss_roll()`, `download_isomap_faces()` | Downloaded MATLAB data; 20,000 Swiss-roll observations or 698 faces. Requires `R.matlab`. |
 
@@ -272,6 +273,25 @@ If you want to compare topics, try removing these parts before vectorizing
 the text. Compare a few nearest neighbors with and without that step to
 see what drives the similarity.
 
+## Check for missing genotypes
+
+The [1000 Genomes example](../reference/download_1000_genomes.html) has
+10,147 missing entries. That's about 0.34% of the genotype matrix. How much
+data would you keep if you dropped every row or column with a missing value?
+
+```{r missing-genotypes, eval=FALSE}
+genomes <- download_1000_genomes(
+  as = "list"
+)
+sum(complete.cases(genomes$data))
+sum(colSums(is.na(genomes$data)) == 0)
+```
+
+Only 583 of the 3,450 samples have complete data across all 868 variants.
+If you keep all the samples, 197 variants have complete data.
+The downloader leaves missing calls as `NA`. If you subset the samples,
+use the same rows of `genomes$meta` for their population labels.
+
 ## Sources and terms for externally supplied data
 
 The MIT license for `snedata` covers the package code, not data obtained from
@@ -292,6 +312,7 @@ checking current upstream terms for their intended use.
 | Small NORB | The [NORB source and terms page](https://cs.nyu.edu/~yann/data/norb-v1.0/) and LeCun, Huang, and Bottou (2004), *Learning Methods for Generic Object Recognition with Invariance to Pose and Lighting*. | The source permits research use, prohibits sale, and requests citation. |
 | COIL-20 and COIL-100 | Columbia's [COIL-20](https://cave.cs.columbia.edu/repository/COIL-20) and [COIL-100](https://cave.cs.columbia.edu/repository/COIL-100) pages and the corresponding Nene, Nayar, and Murase (1996) technical reports. | The source pages provide download and citation information; no separate dataset license was identified on those pages. |
 | 20 Newsgroups | Jason Rennie's [20 Newsgroups page](http://qwone.com/~jason/20Newsgroups/) describes the by-date archive downloaded from the [Figshare mirror](https://ndownloader.figshare.com/files/5975967). The collection is associated with Lang (1995), *Newsweeder: Learning to Filter Netnews*. | No separate terms were identified on the by-date source page. The [UCI record for the related original collection](https://kdd.ics.uci.edu/databases/20newsgroups/20newsgroups.data.html) permits free educational use with attribution. |
+| 1000 Genomes | [Affymetrix 6.0 genotypes and sample panel](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/supporting/hd_genotype_chip/) and [population descriptions](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase3/). The genotype file comes from the project's AWS mirror. Cite the [1000 Genomes Project Consortium (2015)](https://doi.org/10.1038/nature15393) and [Diaz-Papkovich et al. (2019)](https://doi.org/10.1371/journal.pgen.1008432). | The [International Genome Sample Resource](https://www.internationalgenome.org/IGSR_disclaimer/) reports no project embargo and asks users to check reuse statements and cite the relevant publications (checked 2026-12-30). |
 | Mammoth point clouds | The JSON files come from [Understanding UMAP](https://github.com/PAIR-code/understanding-umap), which describes their downsampling from the [Smithsonian woolly mammoth model](https://3d.si.edu/object/3d/mammuthus-primigenius-blumbach:341c96cd-f967-4540-8ed1-d3fc56d31f12). | The Smithsonian model is CC0; the Understanding UMAP repository is Apache-2.0 licensed. |
 | Isomap Swiss roll and faces | Swiss roll is downloaded from an [archived MIT file](https://web.archive.org/web/20151031205619id_/http://web.mit.edu/cocosci/isomap/swiss_roll_data.mat); faces default to a commit-pinned mirror in [Mashimo/datascience](https://github.com/Mashimo/datascience). Cite Tenenbaum, de Silva, and Langford (2000), *A Global Geometric Framework for Nonlinear Dimensionality Reduction*. | No separate dataset terms were identified on the archived source pages. Terms for the faces mirror have not been assessed. |
 | Frey and Olivetti faces | Supplied by the suggested [`RnavGraphImageData`](https://cran.r-project.org/package=RnavGraphImageData) package, whose documentation traces both datasets to Sam Roweis's data page and credits Brendan Frey and AT&T Laboratories Cambridge respectively. | These are not downloaded or redistributed by `snedata`; no separate dataset terms were identified in the supplying package documentation. |

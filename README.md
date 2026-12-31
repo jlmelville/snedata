@@ -22,8 +22,8 @@ in the x-z plane.
 The package includes simulation datasets, the datasets from
 [How to use t-SNE Effectively](https://distill.pub/2016/misread-tsne/), optional Frey and Olivetti
 face helpers, MNIST-like datasets, CIFAR-10, Small NORB, mammoth point clouds, 20 Newsgroups,
-COIL object-image datasets, historical Isomap datasets, and a few other examples used in
-dimensionality reduction papers.
+a subset of the 1000 Genomes Project, COIL object-image datasets, historical Isomap datasets,
+and a few other examples used in dimensionality reduction papers.
 
 The pkgdown site has a fuller
 [datasets article](https://jlmelville.github.io/snedata/articles/datasets.html) with a table,
