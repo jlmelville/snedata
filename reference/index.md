@@ -124,7 +124,8 @@ Obtain image datasets and display individual images.
 
 ## Other downloaded datasets
 
-Obtain point clouds, the Isomap Swiss roll, and text documents.
+Obtain point clouds, the Isomap Swiss roll, text documents and
+genotypes.
 
 - [`download_mammoth10k()`](https://jlmelville.github.io/snedata/reference/download_mammoth10k.md)
   : Mammoth 10K
@@ -134,6 +135,8 @@ Obtain point clouds, the Isomap Swiss roll, and text documents.
   : Download Isomap Swiss Roll
 - [`download_twenty_newsgroups()`](https://jlmelville.github.io/snedata/reference/download_twenty_newsgroups.md)
   : Download 20 Newsgroups
+- [`download_1000_genomes()`](https://jlmelville.github.io/snedata/reference/download_1000_genomes.md)
+  : Download a subset of the 1000 Genomes Project
 
 ## Package overview
 

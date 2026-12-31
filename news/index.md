@@ -2,6 +2,10 @@
 
 ## snedata 0.1.0.9000 (development version)
 
+- [`download_1000_genomes()`](https://jlmelville.github.io/snedata/reference/download_1000_genomes.md)
+  returns genotype counts for 3,450 samples at 868 variants. Missing
+  calls are `NA`. Use `as = "list"` to keep the genotype matrix separate
+  from the sample IDs and population labels.
 - [`letter_a()`](https://jlmelville.github.io/snedata/reference/letter_a.md)
   draws 888 images of a rotating and resizing capital A. Use
   `letter_a(hole = TRUE)` to leave out 117 nearly upright, medium-sized
